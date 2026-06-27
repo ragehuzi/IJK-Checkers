@@ -1,0 +1,1153 @@
+﻿@{
+    ViewBag.Title = "Add Notes";
+}
+
+<style>
+    /* ==============================
+       ADD NOTES PAGE - ADMIN
+    ============================== */
+    .add-notes-header h2 {
+        font-size: 26px;
+        font-weight: 700;
+        color: #001A35;
+        margin: 0 0 24px 0;
+    }
+
+    /* Toast */
+    .notes-toast {
+        display: none;
+        position: fixed;
+        top: 85px;
+        right: 30px;
+        z-index: 3000;
+        padding: 14px 24px;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 600;
+        color: #fff;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.15);
+        animation: slideInRight 0.3s ease;
+    }
+
+        .notes-toast.success {
+            background: linear-gradient(135deg, #00c853, #00e676);
+        }
+
+        .notes-toast.error {
+            background: linear-gradient(135deg, #ff5252, #ff1744);
+        }
+
+    @@keyframes slideInRight {
+        from {
+            opacity: 0;
+            transform: translateX(40px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    /* Form Card */
+    .add-notes-form-card {
+        background: #fff;
+        border: 1.5px solid #e8eaed;
+        border-radius: 12px;
+        padding: 28px 28px 24px 28px;
+        margin-bottom: 32px;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+    }
+
+        .add-notes-form-card h4 {
+            font-size: 16px;
+            font-weight: 700;
+            color: #001A35;
+            margin: 0 0 22px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+            .add-notes-form-card h4 i {
+                color: #00b8d9;
+            }
+
+    .form-row-notes {
+        display: flex;
+        gap: 18px;
+        margin-bottom: 16px;
+        flex-wrap: wrap;
+    }
+
+    .form-group-notes {
+        flex: 1;
+        min-width: 200px;
+    }
+
+        .form-group-notes label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #444;
+            margin-bottom: 7px;
+        }
+
+        .form-group-notes select,
+        .form-group-notes input[type="text"],
+        .form-group-notes input[type="url"] {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1.5px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #333;
+            background: #fff;
+            transition: border-color 0.3s ease;
+        }
+
+            .form-group-notes select:focus,
+            .form-group-notes input:focus {
+                outline: none;
+                border-color: #00d4ff;
+                box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.1);
+            }
+
+    .form-group-notes-full {
+        width: 100%;
+        margin-bottom: 16px;
+    }
+
+        .form-group-notes-full label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #444;
+            margin-bottom: 7px;
+        }
+
+        .form-group-notes-full input,
+        .form-group-notes-full textarea {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1.5px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #333;
+            transition: border-color 0.3s ease;
+            font-family: inherit;
+        }
+
+        .form-group-notes-full textarea {
+            resize: vertical;
+            min-height: 70px;
+            max-height: 160px;
+            line-height: 1.5;
+        }
+
+            .form-group-notes-full input:focus,
+            .form-group-notes-full textarea:focus {
+                outline: none;
+                border-color: #00d4ff;
+                box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.1);
+            }
+
+    .desc-hint {
+        font-size: 11.5px;
+        color: #94a3b8;
+        margin-top: 5px;
+        font-style: italic;
+    }
+
+    .btn-add-note {
+        padding: 11px 28px;
+        background: linear-gradient(135deg, #001A35 0%, #002347 100%);
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .btn-add-note:hover {
+            background: linear-gradient(135deg, #002347 0%, #003366 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 16px rgba(0, 26, 53, 0.25);
+        }
+
+        .btn-add-note:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+    /* Added Notes Section */
+    .added-notes-section h3 {
+        font-size: 18px;
+        font-weight: 700;
+        color: #001A35;
+        margin: 0 0 18px 0;
+    }
+
+    .added-notes-list {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    /* Note Row Card */
+    .note-row-card {
+        background: #fff;
+        border: 1.5px solid #e8eaed;
+        border-radius: 10px;
+        padding: 18px 22px;
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        transition: all 0.3s ease;
+        flex-wrap: wrap;
+    }
+
+        .note-row-card:hover {
+            border-color: #c0e8f5;
+            box-shadow: 0 4px 16px rgba(0, 26, 53, 0.06);
+        }
+
+    .note-row-left {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        flex: 1;
+        min-width: 0;
+    }
+
+    .note-row-badges {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .badge-class {
+        background: #001A35;
+        color: #fff;
+        padding: 4px 14px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .badge-subject {
+        background: #00b8d9;
+        color: #fff;
+        padding: 4px 14px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .note-row-date {
+        font-size: 12px;
+        color: #888;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+        .note-row-date i {
+            color: #bbb;
+        }
+
+    /* Description in row */
+    .note-row-desc {
+        font-size: 13px;
+        color: #64748b;
+        line-height: 1.5;
+        padding: 8px 12px;
+        background: #f8fafc;
+        border-radius: 6px;
+        border-left: 3px solid #00b8d9;
+        word-break: break-word;
+    }
+
+    /* Open Notes Button */
+    .note-row-open-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 22px;
+        background: linear-gradient(135deg, #001A35 0%, #002347 100%);
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        letter-spacing: 0.3px;
+        white-space: nowrap;
+    }
+
+        .note-row-open-btn:hover {
+            background: linear-gradient(135deg, #002347 0%, #003366 100%);
+            color: #fff;
+            text-decoration: none;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 14px rgba(0, 26, 53, 0.2);
+        }
+
+        .note-row-open-btn i {
+            font-size: 13px;
+        }
+
+    /* Actions */
+    .note-row-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+        padding-top: 2px;
+    }
+
+    .btn-edit-note {
+        background: none;
+        border: none;
+        color: #00b8d9;
+        font-size: 17px;
+        cursor: pointer;
+        padding: 6px 8px;
+        border-radius: 6px;
+        transition: all 0.3s ease;
+    }
+
+        .btn-edit-note:hover {
+            background: rgba(0, 184, 217, 0.1);
+            transform: scale(1.15);
+        }
+
+    .btn-delete-note {
+        background: none;
+        border: none;
+        color: #ff5252;
+        font-size: 17px;
+        cursor: pointer;
+        padding: 6px 8px;
+        border-radius: 6px;
+        transition: all 0.3s ease;
+    }
+
+        .btn-delete-note:hover {
+            background: rgba(255, 82, 82, 0.1);
+            transform: scale(1.15);
+        }
+
+    /* Empty */
+    .notes-empty-admin {
+        text-align: center;
+        padding: 40px 20px;
+        color: #bbb;
+    }
+
+        .notes-empty-admin i {
+            font-size: 44px;
+            color: #ddd;
+            margin-bottom: 12px;
+        }
+
+        .notes-empty-admin p {
+            font-size: 14px;
+        }
+
+    /* Load More */
+    .notes-admin-load-more {
+        text-align: center;
+        margin-top: 20px;
+    }
+
+    .btn-load-more-admin {
+        padding: 11px 32px;
+        background: #fff;
+        border: 1.5px solid #001A35;
+        border-radius: 8px;
+        color: #001A35;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+        .btn-load-more-admin:hover {
+            background: #001A35;
+            color: #fff;
+        }
+
+        .btn-load-more-admin:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+    /* Loading */
+    .notes-admin-loading {
+        text-align: center;
+        padding: 30px;
+    }
+
+        .notes-admin-loading .spinner-sm {
+            border: 3px solid rgba(0, 212, 255, 0.2);
+            border-top: 3px solid #00d4ff;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+    /* Edit Modal */
+    .edit-note-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 26, 53, 0.85);
+        z-index: 2000;
+        align-items: center;
+        justify-content: center;
+        backdrop-filter: blur(3px);
+    }
+
+    .edit-note-dialog {
+        background: #fff;
+        border-radius: 12px;
+        width: 92%;
+        max-width: 520px;
+        overflow: hidden;
+        box-shadow: 0 20px 60px rgba(0, 26, 53, 0.5);
+        animation: slideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+        .edit-note-dialog .dialog-header {
+            background: linear-gradient(135deg, #001A35 0%, #002347 100%);
+            color: white;
+            padding: 22px 26px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+            .edit-note-dialog .dialog-header i {
+                font-size: 22px;
+                color: #00d4ff;
+            }
+
+            .edit-note-dialog .dialog-header h3 {
+                margin: 0;
+                font-size: 17px;
+                font-weight: 700;
+            }
+
+        .edit-note-dialog .dialog-body {
+            padding: 26px;
+        }
+
+        .edit-note-dialog .edit-form-group {
+            margin-bottom: 16px;
+        }
+
+            .edit-note-dialog .edit-form-group label {
+                display: block;
+                font-size: 13px;
+                font-weight: 600;
+                color: #444;
+                margin-bottom: 7px;
+            }
+
+            .edit-note-dialog .edit-form-group select,
+            .edit-note-dialog .edit-form-group input,
+            .edit-note-dialog .edit-form-group textarea {
+                width: 100%;
+                padding: 10px 14px;
+                border: 1.5px solid #dee2e6;
+                border-radius: 8px;
+                font-size: 14px;
+                color: #333;
+                transition: border-color 0.3s;
+                font-family: inherit;
+            }
+
+            .edit-note-dialog .edit-form-group textarea {
+                resize: vertical;
+                min-height: 60px;
+                max-height: 140px;
+                line-height: 1.5;
+            }
+
+                .edit-note-dialog .edit-form-group select:focus,
+                .edit-note-dialog .edit-form-group input:focus,
+                .edit-note-dialog .edit-form-group textarea:focus {
+                    outline: none;
+                    border-color: #00d4ff;
+                    box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.1);
+                }
+
+        .edit-note-dialog .dialog-footer {
+            padding: 18px 26px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        .edit-note-dialog .btn-cancel {
+            background: #f8f9fa;
+            color: #001A35;
+            border: 1.5px solid #dee2e6;
+            padding: 10px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+            .edit-note-dialog .btn-cancel:hover {
+                background: #e9ecef;
+            }
+
+        .edit-note-dialog .btn-save {
+            background: linear-gradient(135deg, #001A35 0%, #002347 100%);
+            color: #fff;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+            .edit-note-dialog .btn-save:hover {
+                background: linear-gradient(135deg, #002347 0%, #003366 100%);
+                transform: translateY(-1px);
+            }
+
+            .edit-note-dialog .btn-save:disabled {
+                opacity: 0.6;
+                cursor: not-allowed;
+                transform: none;
+            }
+
+    /* Delete Dialog */
+    .delete-note-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 26, 53, 0.85);
+        z-index: 2001;
+        align-items: center;
+        justify-content: center;
+        backdrop-filter: blur(3px);
+    }
+
+    .delete-note-dialog {
+        background: #fff;
+        border-radius: 12px;
+        width: 90%;
+        max-width: 380px;
+        overflow: hidden;
+        box-shadow: 0 20px 60px rgba(0, 26, 53, 0.5);
+        animation: slideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+        .delete-note-dialog .dialog-header {
+            background: linear-gradient(135deg, #ff5252 0%, #ff1744 100%);
+            color: white;
+            padding: 22px 26px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+            .delete-note-dialog .dialog-header i {
+                font-size: 22px;
+                color: #fff;
+            }
+
+            .delete-note-dialog .dialog-header h3 {
+                margin: 0;
+                font-size: 17px;
+                font-weight: 700;
+            }
+
+        .delete-note-dialog .dialog-body {
+            padding: 26px;
+            color: #555;
+        }
+
+            .delete-note-dialog .dialog-body p {
+                margin: 0;
+                font-size: 14px;
+                line-height: 1.6;
+            }
+
+        .delete-note-dialog .dialog-footer {
+            padding: 18px 26px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        .delete-note-dialog .btn-cancel {
+            background: #f8f9fa;
+            color: #001A35;
+            border: 1.5px solid #dee2e6;
+            padding: 10px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+            .delete-note-dialog .btn-cancel:hover {
+                background: #e9ecef;
+            }
+
+        .delete-note-dialog .btn-confirm-delete {
+            background: linear-gradient(135deg, #ff5252 0%, #ff1744 100%);
+            color: #fff;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+            .delete-note-dialog .btn-confirm-delete:hover {
+                background: linear-gradient(135deg, #ff1744 0%, #d50000 100%);
+                transform: translateY(-1px);
+            }
+
+    @@keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Responsive */
+    @@media (max-width: 600px) {
+        .form-row-notes {
+            flex-direction: column;
+        }
+
+        .note-row-card {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .note-row-actions {
+            align-self: flex-end;
+        }
+
+        .note-row-open-btn {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .edit-note-dialog, .delete-note-dialog {
+            width: 95%;
+        }
+
+            .edit-note-dialog .dialog-footer,
+            .delete-note-dialog .dialog-footer {
+                flex-direction: column;
+            }
+
+                .edit-note-dialog .dialog-footer .btn-cancel,
+                .edit-note-dialog .dialog-footer .btn-save,
+                .delete-note-dialog .dialog-footer .btn-cancel,
+                .delete-note-dialog .dialog-footer .btn-confirm-delete {
+                    width: 100%;
+                    text-align: center;
+                }
+    }
+</style>
+
+<div class="notes-toast" id="notesToast"></div>
+
+<div class="add-notes-header">
+    <h2>Add Notes</h2>
+</div>
+
+<!-- Add Form -->
+<div class="add-notes-form-card">
+    <h4><i class="fas fa-plus"></i> Add New Notes</h4>
+
+    <div class="form-row-notes">
+        <div class="form-group-notes">
+            <label>Class (Roman Numerals)</label>
+            <select id="noteClass">
+                <option value="">Select class</option>
+                <option value="Class IX">Class IX</option>
+                <option value="Class X">Class X</option>
+                <option value="Class XI">Class XI</option>
+                <option value="Class XII">Class XII</option>
+            </select>
+        </div>
+        <div class="form-group-notes">
+            <label>Subject</label>
+            <select id="noteSubject">
+                <option value="">Select subject</option>
+                <option value="Physics">Physics</option>
+                <option value="Chemistry">Chemistry</option>
+                <option value="Mathematics">Mathematics</option>
+                <option value="Biology">Biology</option>
+                <option value="English">English</option>
+                <option value="Urdu">Urdu</option>
+                <option value="Islamiat">Islamiat</option>
+                <option value="Pak-Studies">Pak-Studies</option>
+                <option value="Computer Science">Computer Science</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="form-group-notes-full">
+        <label>Description <span style="color:#94a3b8; font-weight:400;">(optional)</span></label>
+        <textarea id="noteDescription" placeholder="Brief description about the notes..." rows="3"></textarea>
+        <p class="desc-hint">This description will be visible to checkers on their Notes page.</p>
+    </div>
+
+    <div class="form-group-notes-full">
+        <label>Google Drive Link</label>
+        <input type="url" id="noteDriveLink" placeholder="https://drive.google.com/file/d/..." />
+    </div>
+
+    <button class="btn-add-note" id="btnAddNote">
+        <i class="fas fa-plus"></i> Add Notes
+    </button>
+</div>
+
+<!-- Added Notes List -->
+<div class="added-notes-section">
+    <h3>Added Notes (<span id="notesTotalCount">@ViewBag.TotalCount</span>)</h3>
+
+    <div class="added-notes-list" id="addedNotesList">
+        <div class="notes-admin-loading" id="notesAdminLoading">
+            <div class="spinner-sm"></div>
+            <p style="color:#aaa; font-size:13px;">Loading notes...</p>
+        </div>
+    </div>
+
+    <div class="notes-admin-load-more" id="notesAdminLoadMore" style="display:none;">
+        <button class="btn-load-more-admin" id="btnLoadMoreAdmin">Load More</button>
+    </div>
+</div>
+
+<!-- Edit Note Modal -->
+<div class="edit-note-overlay" id="editNoteOverlay">
+    <div class="edit-note-dialog">
+        <div class="dialog-header">
+            <i class="fas fa-edit"></i>
+            <h3>Edit Note</h3>
+        </div>
+        <div class="dialog-body">
+            <input type="hidden" id="editNoteID" />
+            <div class="edit-form-group">
+                <label>Class (Roman Numerals)</label>
+                <select id="editNoteClass">
+                    <option value="">Select class</option>
+                    <option value="Class IX">Class IX</option>
+                    <option value="Class X">Class X</option>
+                    <option value="Class XI">Class XI</option>
+                    <option value="Class XII">Class XII</option>
+                </select>
+            </div>
+            <div class="edit-form-group">
+                <label>Subject</label>
+                <select id="editNoteSubject">
+                    <option value="">Select subject</option>
+                    <option value="Physics">Physics</option>
+                    <option value="Chemistry">Chemistry</option>
+                    <option value="Mathematics">Mathematics</option>
+                    <option value="Biology">Biology</option>
+                    <option value="English">English</option>
+                    <option value="Urdu">Urdu</option>
+                    <option value="Islamiat">Islamiat</option>
+                    <option value="Pak-Studies">Pak-Studies</option>
+                    <option value="Computer Science">Computer Science</option>
+                </select>
+            </div>
+            <div class="edit-form-group">
+                <label>Description <span style="color:#94a3b8; font-weight:400;">(optional)</span></label>
+                <textarea id="editNoteDescription" placeholder="Brief description about the notes..." rows="3"></textarea>
+            </div>
+            <div class="edit-form-group">
+                <label>Google Drive Link</label>
+                <input type="url" id="editNoteDriveLink" placeholder="https://drive.google.com/file/d/..." />
+            </div>
+        </div>
+        <div class="dialog-footer">
+            <button class="btn-cancel" onclick="hideEditNoteDialog()">Cancel</button>
+            <button class="btn-save" id="btnSaveEditNote">Save Changes</button>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Dialog -->
+<div class="delete-note-overlay" id="deleteNoteOverlay">
+    <div class="delete-note-dialog">
+        <div class="dialog-header">
+            <i class="fas fa-trash-alt"></i>
+            <h3>Delete Note</h3>
+        </div>
+        <div class="dialog-body">
+            <p>Are you sure you want to delete this note? This action cannot be undone.</p>
+        </div>
+        <div class="dialog-footer">
+            <button class="btn-cancel" onclick="hideDeleteNoteDialog()">Cancel</button>
+            <button class="btn-confirm-delete" id="btnConfirmDelete">Yes, Delete</button>
+        </div>
+    </div>
+</div>
+
+<script src="~/Scripts/jquery-1.10.2.min.js"></script>
+<script>
+    var adminNotesSkip = 0;
+    var adminNotesPageSize = 10;
+    var adminNotesHasMore = false;
+    var deleteNoteID = null;
+    var editNoteID = null;
+
+    $(document).ready(function () {
+        loadAdminNotes(true);
+
+        $('#btnAddNote').click(function () { addNote(); });
+        $('#btnLoadMoreAdmin').click(function () { loadAdminNotes(false); });
+        $('#btnSaveEditNote').click(function () { saveEditNote(); });
+        $('#btnConfirmDelete').click(function () {
+            if (deleteNoteID) performDeleteNote(deleteNoteID);
+        });
+
+        $('#editNoteOverlay').click(function (e) { if (e.target === this) hideEditNoteDialog(); });
+        $('#deleteNoteOverlay').click(function (e) { if (e.target === this) hideDeleteNoteDialog(); });
+
+        $(document).keydown(function (e) {
+            if (e.key === 'Escape') {
+                hideEditNoteDialog();
+                hideDeleteNoteDialog();
+            }
+        });
+    });
+
+    // =========== ADD NOTE ===========
+    function addNote() {
+        var className = $('#noteClass').val();
+        var subject = $('#noteSubject').val();
+        var description = $('#noteDescription').val().trim();
+        var driveLink = $('#noteDriveLink').val().trim();
+
+        if (!className) { showNotesToast('Please select a class', 'error'); return; }
+        if (!subject) { showNotesToast('Please select a subject', 'error'); return; }
+        if (!driveLink) { showNotesToast('Please enter a Google Drive link', 'error'); return; }
+
+        $('#btnAddNote').prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Adding...');
+
+        $.ajax({
+            url: '@Url.Action("PostNote", "Admin")',
+            type: 'POST',
+            data: {
+                className: className,
+                subject: subject,
+                description: description,
+                driveLink: driveLink
+            },
+            success: function (response) {
+                if (response.success) {
+                    showNotesToast('Note added successfully!', 'success');
+                    $('#noteClass').val('');
+                    $('#noteSubject').val('');
+                    $('#noteDescription').val('');
+                    $('#noteDriveLink').val('');
+
+                    var n = response.note;
+                    var noteHtml = buildNoteRowHtml(n.noteID, n.className, n.subject, n.description, n.driveLink, n.createdAtPakistan);
+                    $('#addedNotesList .notes-empty-admin').remove();
+                    $('#addedNotesList').prepend(noteHtml);
+
+                    var currentCount = parseInt($('#notesTotalCount').text()) || 0;
+                    $('#notesTotalCount').text(currentCount + 1);
+                } else {
+                    showNotesToast(response.message || 'Failed to add note', 'error');
+                }
+            },
+            error: function () { showNotesToast('Network error. Please try again.', 'error'); },
+            complete: function () {
+                $('#btnAddNote').prop('disabled', false).html('<i class="fas fa-plus"></i> Add Notes');
+            }
+        });
+    }
+
+    // =========== LOAD NOTES ===========
+    function loadAdminNotes(reset) {
+        if (reset) {
+            adminNotesSkip = 0;
+            $('#addedNotesList').html(
+                '<div class="notes-admin-loading">' +
+                '<div class="spinner-sm"></div>' +
+                '<p style="color:#aaa; font-size:13px;">Loading notes...</p>' +
+                '</div>'
+            );
+        }
+
+        $('#btnLoadMoreAdmin').prop('disabled', true).text('Loading...');
+
+        $.ajax({
+            url: '@Url.Action("GetNotes", "Admin")',
+            type: 'POST',
+            data: { skip: adminNotesSkip, pageSize: adminNotesPageSize },
+            success: function (response) {
+                if (response.success) {
+                    if (reset) $('#addedNotesList').empty();
+
+                    if (response.data.length === 0 && adminNotesSkip === 0) {
+                        $('#addedNotesList').html(
+                            '<div class="notes-empty-admin">' +
+                            '<i class="fas fa-sticky-note"></i>' +
+                            '<p>No notes added yet. Use the form above to add your first note.</p>' +
+                            '</div>'
+                        );
+                        $('#notesAdminLoadMore').hide();
+                        return;
+                    }
+
+                    $.each(response.data, function (i, n) {
+                        var noteHtml = buildNoteRowHtml(n.noteID, n.className, n.subject, n.description, n.driveLink, n.createdAtPakistan);
+                        $('#addedNotesList').append(noteHtml);
+                    });
+
+                    adminNotesSkip += response.data.length;
+                    adminNotesHasMore = response.hasMore;
+                    $('#notesTotalCount').text(response.totalCount);
+
+                    if (adminNotesHasMore) {
+                        $('#notesAdminLoadMore').show();
+                        $('#btnLoadMoreAdmin').prop('disabled', false).text('Load More');
+                    } else {
+                        $('#notesAdminLoadMore').hide();
+                    }
+                } else {
+                    showNotesToast(response.message || 'Failed to load notes', 'error');
+                }
+            },
+            error: function () {
+                showNotesToast('Network error. Please try again.', 'error');
+                $('#btnLoadMoreAdmin').prop('disabled', false).text('Load More');
+            }
+        });
+    }
+
+    // =========== BUILD NOTE ROW ===========
+    function buildNoteRowHtml(noteID, className, subject, description, driveLink, createdAt) {
+        var descHtml = '';
+        if (description && description.trim() !== '') {
+            descHtml = '<div class="note-row-desc">' + escapeHtml(description) + '</div>';
+        }
+
+        return '<div class="note-row-card" id="noteRow_' + noteID + '"' +
+            ' data-noteid="' + noteID + '"' +
+            ' data-classname="' + escapeAttr(className) + '"' +
+            ' data-subject="' + escapeAttr(subject) + '"' +
+            ' data-description="' + escapeAttr(description || '') + '"' +
+            ' data-drivelink="' + escapeAttr(driveLink) + '">' +
+            '<div class="note-row-left">' +
+            '  <div class="note-row-badges">' +
+            '    <span class="badge-class">' + escapeHtml(className) + '</span>' +
+            '    <span class="badge-subject">' + escapeHtml(subject) + '</span>' +
+            '    <span class="note-row-date"><i class="fas fa-calendar-alt"></i> ' + createdAt + '</span>' +
+            '  </div>' +
+            descHtml +
+            '  <a href="' + escapeAttr(driveLink) + '" target="_blank" class="note-row-open-btn">' +
+            '    <i class="fas fa-external-link-alt"></i> Open Notes' +
+            '  </a>' +
+            '</div>' +
+            '<div class="note-row-actions">' +
+            '  <button class="btn-edit-note" onclick="showEditNoteDialog(' + noteID + ')" title="Edit Note">' +
+            '    <i class="fas fa-pen"></i>' +
+            '  </button>' +
+            '  <button class="btn-delete-note" onclick="showDeleteNoteDialog(' + noteID + ')" title="Delete Note">' +
+            '    <i class="fas fa-trash-alt"></i>' +
+            '  </button>' +
+            '</div>' +
+            '</div>';
+    }
+
+    // =========== EDIT NOTE ===========
+    function showEditNoteDialog(noteID) {
+        var row = $('#noteRow_' + noteID);
+        if (!row.length) return;
+
+        editNoteID = noteID;
+        $('#editNoteID').val(noteID);
+        $('#editNoteClass').val(row.data('classname'));
+        $('#editNoteSubject').val(row.data('subject'));
+        $('#editNoteDescription').val(row.data('description') || '');
+        $('#editNoteDriveLink').val(row.data('drivelink'));
+
+        document.getElementById('editNoteOverlay').style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+    }
+
+    function hideEditNoteDialog() {
+        editNoteID = null;
+        document.getElementById('editNoteOverlay').style.display = 'none';
+        document.body.style.overflow = 'auto';
+    }
+
+    function saveEditNote() {
+        var noteID = parseInt($('#editNoteID').val());
+        var className = $('#editNoteClass').val();
+        var subject = $('#editNoteSubject').val();
+        var description = $('#editNoteDescription').val().trim();
+        var driveLink = $('#editNoteDriveLink').val().trim();
+
+        if (!className) { showNotesToast('Please select a class', 'error'); return; }
+        if (!subject) { showNotesToast('Please select a subject', 'error'); return; }
+        if (!driveLink) { showNotesToast('Please enter a Google Drive link', 'error'); return; }
+
+        $('#btnSaveEditNote').prop('disabled', true).text('Saving...');
+
+        $.ajax({
+            url: '@Url.Action("EditNote", "Admin")',
+            type: 'POST',
+            data: {
+                noteID: noteID,
+                className: className,
+                subject: subject,
+                description: description,
+                driveLink: driveLink
+            },
+            success: function (response) {
+                if (response.success) {
+                    showNotesToast('Note updated successfully!', 'success');
+
+                    var n = response.note;
+                    var row = $('#noteRow_' + noteID);
+
+                    // Update data attributes
+                    row.data('classname', n.className);
+                    row.data('subject', n.subject);
+                    row.data('description', n.description || '');
+                    row.data('drivelink', n.driveLink);
+
+                    // Update visible content
+                    row.find('.badge-class').text(n.className);
+                    row.find('.badge-subject').text(n.subject);
+                    row.find('.note-row-open-btn').attr('href', n.driveLink);
+                    row.find('.note-row-date').html('<i class="fas fa-calendar-alt"></i> ' + n.createdAtPakistan);
+
+                    // Update or add/remove description
+                    row.find('.note-row-desc').remove();
+                    if (n.description && n.description.trim() !== '') {
+                        var descEl = '<div class="note-row-desc">' + escapeHtml(n.description) + '</div>';
+                        row.find('.note-row-badges').after(descEl);
+                    }
+
+                    hideEditNoteDialog();
+                } else {
+                    showNotesToast(response.message || 'Failed to update note', 'error');
+                }
+            },
+            error: function () { showNotesToast('Network error. Please try again.', 'error'); },
+            complete: function () {
+                $('#btnSaveEditNote').prop('disabled', false).text('Save Changes');
+            }
+        });
+    }
+
+    // =========== DELETE NOTE ===========
+    function showDeleteNoteDialog(noteID) {
+        deleteNoteID = noteID;
+        document.getElementById('deleteNoteOverlay').style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+    }
+
+    function hideDeleteNoteDialog() {
+        deleteNoteID = null;
+        document.getElementById('deleteNoteOverlay').style.display = 'none';
+        document.body.style.overflow = 'auto';
+    }
+
+    function performDeleteNote(noteID) {
+        $('#btnConfirmDelete').prop('disabled', true).text('Deleting...');
+
+        $.ajax({
+            url: '@Url.Action("DeleteNote", "Admin")',
+            type: 'POST',
+            data: { noteID: noteID },
+            success: function (response) {
+                if (response.success) {
+                    $('#noteRow_' + noteID).fadeOut(300, function () {
+                        $(this).remove();
+                        var currentCount = parseInt($('#notesTotalCount').text()) || 0;
+                        if (currentCount > 0) $('#notesTotalCount').text(currentCount - 1);
+                        if ($('#addedNotesList .note-row-card').length === 0) {
+                            $('#addedNotesList').html(
+                                '<div class="notes-empty-admin">' +
+                                '<i class="fas fa-sticky-note"></i>' +
+                                '<p>No notes added yet. Use the form above to add your first note.</p>' +
+                                '</div>'
+                            );
+                        }
+                    });
+                    showNotesToast('Note deleted successfully', 'success');
+                } else {
+                    showNotesToast(response.message || 'Failed to delete note', 'error');
+                }
+            },
+            error: function () { showNotesToast('Network error. Please try again.', 'error'); },
+            complete: function () {
+                hideDeleteNoteDialog();
+                $('#btnConfirmDelete').prop('disabled', false).text('Yes, Delete');
+            }
+        });
+    }
+
+    // =========== UTILITIES ===========
+    function escapeHtml(text) {
+        if (!text) return '';
+        var div = document.createElement('div');
+        div.appendChild(document.createTextNode(text));
+        return div.innerHTML;
+    }
+
+    function escapeAttr(text) {
+        if (!text) return '';
+        return text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function showNotesToast(message, type) {
+        var toast = $('#notesToast');
+        toast.removeClass('success error').addClass(type).text(message).fadeIn(300);
+        setTimeout(function () { toast.fadeOut(300); }, 3000);
+    }
+</script>

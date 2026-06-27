@@ -1,0 +1,654 @@
+﻿@{
+    ViewBag.Title = "Pending Requests";
+}
+
+<style>
+    .pr-page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+    }
+
+        .pr-page-header h2 {
+            font-size: 26px;
+            font-weight: 700;
+            color: #001A35;
+            margin: 0;
+        }
+
+    .pr-count-badge {
+        font-size: 13px;
+        color: #00b8d9;
+        font-weight: 600;
+        letter-spacing: 0.2px;
+    }
+
+    .pr-toast {
+        display: none;
+        position: fixed;
+        top: 85px;
+        right: 30px;
+        z-index: 3000;
+        padding: 14px 24px;
+        border-radius: 12px;
+        font-size: 14px;
+        font-weight: 600;
+        color: #fff;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+        animation: prSlideIn 0.3s ease;
+    }
+
+        .pr-toast.success {
+            background: linear-gradient(135deg, #059669, #10b981);
+        }
+
+        .pr-toast.error {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+        }
+
+    @@keyframes prSlideIn {
+        from {
+            opacity: 0;
+            transform: translateX(40px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    .pr-list {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        min-height: 120px;
+    }
+
+    .pr-card {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 22px 26px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        opacity: 0;
+        animation: prCardFadeIn 0.4s ease forwards;
+    }
+
+        .pr-card:hover {
+            border-color: transparent;
+            box-shadow: 0 6px 24px rgba(0, 26, 53, 0.08);
+            transform: translateY(-2px);
+        }
+
+    .pr-card-info {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        flex: 1;
+        min-width: 0;
+    }
+
+    .pr-card-name {
+        font-size: 17px;
+        font-weight: 700;
+        color: #0f172a;
+        letter-spacing: -0.2px;
+    }
+
+    .pr-card-detail {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13.5px;
+        color: #64748b;
+        font-weight: 500;
+    }
+
+        .pr-card-detail i {
+            color: #94a3b8;
+            font-size: 13px;
+            width: 16px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+    .pr-card-date {
+        font-size: 12px;
+        color: #94a3b8;
+        font-weight: 500;
+        margin-top: 2px;
+    }
+
+    .pr-card-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-shrink: 0;
+    }
+
+    .btn-approve {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 10px 22px;
+        background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        letter-spacing: 0.2px;
+    }
+
+        .btn-approve:hover {
+            background: linear-gradient(135deg, #047857 0%, #059669 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 14px rgba(5, 150, 105, 0.3);
+        }
+
+        .btn-approve:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+    .btn-reject {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 10px 22px;
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        letter-spacing: 0.2px;
+    }
+
+        .btn-reject:hover {
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 14px rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-reject:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+    .pr-empty {
+        text-align: center;
+        padding: 70px 20px;
+    }
+
+    .pr-empty-icon {
+        width: 72px;
+        height: 72px;
+        background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 20px;
+    }
+
+        .pr-empty-icon i {
+            font-size: 28px;
+            color: #cbd5e1;
+        }
+
+    .pr-empty h4 {
+        font-size: 18px;
+        color: #475569;
+        margin: 0 0 8px 0;
+        font-weight: 700;
+    }
+
+    .pr-empty p {
+        font-size: 14px;
+        color: #94a3b8;
+        margin: 0;
+    }
+
+    .pr-skeleton {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 22px 26px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+    }
+
+    .pr-sk-info {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        flex: 1;
+    }
+
+    .pr-sk-line {
+        height: 14px;
+        border-radius: 6px;
+        background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+        background-size: 200% 100%;
+        animation: skShimmer 1.5s ease-in-out infinite;
+    }
+
+        .pr-sk-line.w-40 {
+            width: 40%;
+            height: 18px;
+        }
+
+        .pr-sk-line.w-55 {
+            width: 55%;
+        }
+
+        .pr-sk-line.w-35 {
+            width: 35%;
+        }
+
+        .pr-sk-line.w-25 {
+            width: 25%;
+        }
+
+    .pr-sk-btns {
+        display: flex;
+        gap: 10px;
+    }
+
+    .pr-sk-btn {
+        width: 100px;
+        height: 38px;
+        border-radius: 8px;
+        background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+        background-size: 200% 100%;
+        animation: skShimmer 1.5s ease-in-out infinite;
+    }
+
+    @@keyframes skShimmer {
+        0% {
+            background-position: 200% 0;
+        }
+
+        100% {
+            background-position: -200% 0;
+        }
+    }
+
+    @@keyframes prCardFadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(12px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .pr-dialog-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 26, 53, 0.85);
+        z-index: 2000;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        backdrop-filter: blur(3px);
+    }
+
+    .pr-dialog {
+        background: #fff;
+        border-radius: 16px;
+        width: 100%;
+        max-width: 420px;
+        overflow: hidden;
+        box-shadow: 0 24px 64px rgba(0, 26, 53, 0.4);
+        animation: prDlgSlide 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        margin: auto;
+    }
+
+        .pr-dialog .dlg-header {
+            padding: 22px 26px;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+            .pr-dialog .dlg-header.approve-header {
+                background: linear-gradient(135deg, #059669, #10b981);
+            }
+
+            .pr-dialog .dlg-header.reject-header {
+                background: linear-gradient(135deg, #ef4444, #dc2626);
+            }
+
+            .pr-dialog .dlg-header i {
+                font-size: 20px;
+            }
+
+            .pr-dialog .dlg-header h3 {
+                margin: 0;
+                font-size: 17px;
+                font-weight: 700;
+            }
+
+        .pr-dialog .dlg-body {
+            padding: 26px;
+            color: #475569;
+            font-size: 14.5px;
+            line-height: 1.65;
+        }
+
+            .pr-dialog .dlg-body p {
+                margin: 0;
+            }
+
+        .pr-dialog .checker-name-highlight {
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .pr-dialog .dlg-footer {
+            padding: 18px 26px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            border-top: 1px solid #f1f5f9;
+            background: #fafbfc;
+            border-radius: 0 0 16px 16px;
+        }
+
+        .pr-dialog .btn-dlg-cancel {
+            background: #f8f9fa;
+            color: #334155;
+            border: 1.5px solid #e2e8f0;
+            padding: 10px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+            .pr-dialog .btn-dlg-cancel:hover {
+                background: #f1f5f9;
+            }
+
+        .pr-dialog .btn-dlg-confirm {
+            color: #fff;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+            .pr-dialog .btn-dlg-confirm.approve-btn {
+                background: linear-gradient(135deg, #059669, #10b981);
+            }
+
+                .pr-dialog .btn-dlg-confirm.approve-btn:hover {
+                    background: linear-gradient(135deg, #047857, #059669);
+                    transform: translateY(-1px);
+                }
+
+            .pr-dialog .btn-dlg-confirm.reject-btn {
+                background: linear-gradient(135deg, #ef4444, #dc2626);
+            }
+
+                .pr-dialog .btn-dlg-confirm.reject-btn:hover {
+                    background: linear-gradient(135deg, #dc2626, #b91c1c);
+                    transform: translateY(-1px);
+                }
+
+            .pr-dialog .btn-dlg-confirm:disabled {
+                opacity: 0.6;
+                cursor: not-allowed;
+                transform: none;
+            }
+
+    @@keyframes prDlgSlide {
+        from {
+            opacity: 0;
+            transform: translateY(30px) scale(0.97);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+
+    @@media (max-width: 600px) {
+        .pr-card {
+            flex-direction: column;
+            align-items: flex-start;
+            padding: 18px 20px;
+        }
+
+        .pr-card-actions {
+            align-self: flex-end;
+            margin-top: 6px;
+        }
+
+        .btn-approve, .btn-reject {
+            padding: 9px 16px;
+            font-size: 12px;
+        }
+
+        .pr-dialog {
+            max-width: 100%;
+        }
+
+            .pr-dialog .dlg-footer {
+                flex-direction: column;
+            }
+
+                .pr-dialog .dlg-footer .btn-dlg-cancel,
+                .pr-dialog .dlg-footer .btn-dlg-confirm {
+                    width: 100%;
+                    text-align: center;
+                }
+    }
+</style>
+
+<div class="pr-toast" id="prToast"></div>
+
+<div class="pr-page-header">
+    <h2>Pending Requests</h2>
+    <span class="pr-count-badge" id="prCountBadge"></span>
+</div>
+
+<div class="pr-list" id="prList"></div>
+
+<div class="pr-dialog-overlay" id="prDialogOverlay">
+    <div class="pr-dialog">
+        <div class="dlg-header" id="prDlgHeader">
+            <i id="prDlgIcon"></i>
+            <h3 id="prDlgTitle"></h3>
+        </div>
+        <div class="dlg-body">
+            <p id="prDlgMessage"></p>
+        </div>
+        <div class="dlg-footer">
+            <button class="btn-dlg-cancel" onclick="closePrDialog()">Cancel</button>
+            <button class="btn-dlg-confirm" id="prDlgConfirmBtn">Confirm</button>
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    var prDialogCallback = null;
+
+    $(document).ready(function () {
+        showPrSkeletons();
+        loadPendingRequests();
+
+        $('#prDialogOverlay').click(function (e) { if (e.target === this) closePrDialog(); });
+        $(document).keydown(function (e) { if (e.key === 'Escape') closePrDialog(); });
+        $('#prDlgConfirmBtn').click(function () { if (prDialogCallback) prDialogCallback(); });
+    });
+
+    function showPrSkeletons() {
+        var html = '';
+        for (var i = 0; i < 3; i++) {
+            html +=
+                '<div class="pr-skeleton">' +
+                '  <div class="pr-sk-info">' +
+                '    <div class="pr-sk-line w-40"></div>' +
+                '    <div class="pr-sk-line w-55"></div>' +
+                '    <div class="pr-sk-line w-35"></div>' +
+                '    <div class="pr-sk-line w-25"></div>' +
+                '  </div>' +
+                '  <div class="pr-sk-btns"><div class="pr-sk-btn"></div><div class="pr-sk-btn"></div></div>' +
+                '</div>';
+        }
+        $('#prList').html(html);
+    }
+
+    function loadPendingRequests() {
+        $.ajax({
+            url: '@Url.Action("GetPendingRequests", "Admin")',
+            type: 'POST',
+            success: function (response) {
+                $('#prList').empty();
+                if (response.success) {
+                    if (response.data.length === 0) {
+                        showPrEmpty();
+                        $('#prCountBadge').text('0 requests');
+                        return;
+                    }
+                    $.each(response.data, function (i, c) {
+                        var cardHtml =
+                            '<div class="pr-card" id="prCard_' + c.checkerID + '" style="animation-delay:' + (i * 0.05) + 's;">' +
+                            '  <div class="pr-card-info">' +
+                            '    <div class="pr-card-name">' + esc(c.fullName) + '</div>' +
+                            '    <div class="pr-card-detail"><i class="fas fa-envelope"></i> ' + esc(c.email) + '</div>' +
+                            '    <div class="pr-card-detail"><i class="fas fa-phone"></i> ' + esc(c.mobileNumber) + '</div>' +
+                            '    <div class="pr-card-date">Requested: ' + c.requestedAtPakistan + '</div>' +
+                            '  </div>' +
+                            '  <div class="pr-card-actions">' +
+                            '    <button class="btn-approve" onclick="confirmApprove(' + c.checkerID + ', \'' + escA(c.fullName) + '\')">' +
+                            '      <i class="fas fa-check-circle"></i> Approve' +
+                            '    </button>' +
+                            '    <button class="btn-reject" onclick="confirmReject(' + c.checkerID + ', \'' + escA(c.fullName) + '\')">' +
+                            '      <i class="fas fa-times-circle"></i> Reject' +
+                            '    </button>' +
+                            '  </div>' +
+                            '</div>';
+                        $('#prList').append(cardHtml);
+                    });
+                    $('#prCountBadge').text(response.totalCount + ' request' + (response.totalCount !== 1 ? 's' : ''));
+                } else {
+                    showPrToast(response.message || 'Failed to load', 'error');
+                }
+            },
+            error: function () { showPrToast('Network error.', 'error'); }
+        });
+    }
+
+    function showPrEmpty() {
+        $('#prList').html(
+            '<div class="pr-empty">' +
+            '  <div class="pr-empty-icon"><i class="fas fa-check-double"></i></div>' +
+            '  <h4>No Pending Requests</h4>' +
+            '  <p>All checker requests have been processed.</p>' +
+            '</div>'
+        );
+    }
+
+    function confirmApprove(id, name) {
+        $('#prDlgHeader').removeClass('reject-header').addClass('approve-header');
+        $('#prDlgIcon').attr('class', 'fas fa-check-circle');
+        $('#prDlgTitle').text('Approve Checker');
+        $('#prDlgMessage').html('Approve <span class="checker-name-highlight">' + esc(name) + '</span> with Viewer access?');
+        $('#prDlgConfirmBtn').removeClass('reject-btn').addClass('approve-btn').text('Yes, Approve').prop('disabled', false);
+        prDialogCallback = function () { doApprove(id); };
+        openPrDialog();
+    }
+
+    function confirmReject(id, name) {
+        $('#prDlgHeader').removeClass('approve-header').addClass('reject-header');
+        $('#prDlgIcon').attr('class', 'fas fa-exclamation-triangle');
+        $('#prDlgTitle').text('Reject Checker');
+        $('#prDlgMessage').html('Reject and permanently remove <span class="checker-name-highlight">' + esc(name) + '</span>? This cannot be undone.');
+        $('#prDlgConfirmBtn').removeClass('approve-btn').addClass('reject-btn').text('Yes, Reject').prop('disabled', false);
+        prDialogCallback = function () { doReject(id); };
+        openPrDialog();
+    }
+
+    function doApprove(id) {
+        $('#prDlgConfirmBtn').prop('disabled', true).text('Approving...');
+        $.ajax({
+            url: '@Url.Action("ApproveChecker", "Admin")',
+            type: 'POST',
+            data: { checkerID: id },
+            success: function (r) {
+                if (r.success) { showPrToast(r.message, 'success'); removePrCard(id); }
+                else { showPrToast(r.message || 'Failed', 'error'); }
+                closePrDialog();
+            },
+            error: function () { showPrToast('Network error.', 'error'); closePrDialog(); }
+        });
+    }
+
+    function doReject(id) {
+        $('#prDlgConfirmBtn').prop('disabled', true).text('Rejecting...');
+        $.ajax({
+            url: '@Url.Action("RejectChecker", "Admin")',
+            type: 'POST',
+            data: { checkerID: id },
+            success: function (r) {
+                if (r.success) { showPrToast(r.message, 'success'); removePrCard(id); }
+                else { showPrToast(r.message || 'Failed', 'error'); }
+                closePrDialog();
+            },
+            error: function () { showPrToast('Network error.', 'error'); closePrDialog(); }
+        });
+    }
+
+    function removePrCard(id) {
+        $('#prCard_' + id).fadeOut(300, function () {
+            $(this).remove();
+            var rem = $('#prList .pr-card').length;
+            $('#prCountBadge').text(rem + ' request' + (rem !== 1 ? 's' : ''));
+            if (rem === 0) showPrEmpty();
+        });
+    }
+
+    function openPrDialog() { document.getElementById('prDialogOverlay').style.display = 'flex'; document.body.style.overflow = 'hidden'; }
+    function closePrDialog() { document.getElementById('prDialogOverlay').style.display = 'none'; document.body.style.overflow = 'auto'; prDialogCallback = null; }
+
+    function esc(t) { if (!t) return ''; var d = document.createElement('div'); d.appendChild(document.createTextNode(t)); return d.innerHTML; }
+    function escA(t) { if (!t) return ''; return t.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/'/g,'&#39;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+    function showPrToast(msg, type) {
+        var t = $('#prToast');
+        t.removeClass('success error').addClass(type).text(msg).fadeIn(300);
+        setTimeout(function () { t.fadeOut(300); }, 3000);
+    }
+</script>

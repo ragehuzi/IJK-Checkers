@@ -1,0 +1,733 @@
+﻿@{
+    ViewBag.Title = "Study Notes";
+}
+
+<style>
+    /* ==============================
+       STUDY NOTES - PREMIUM DESIGN
+    ============================== */
+    .notes-page-header {
+        margin-bottom: 24px;
+    }
+
+        .notes-page-header h2 {
+            font-size: 26px;
+            font-weight: 700;
+            color: #001A35;
+            margin: 0 0 5px 0;
+        }
+
+        .notes-page-header p {
+            font-size: 14px;
+            color: #94a3b8;
+            margin: 0;
+            letter-spacing: 0.2px;
+        }
+
+    /* Full-Width Search */
+    .notes-search-wrapper {
+        width: 100%;
+        margin-bottom: 20px;
+    }
+
+    .notes-search-bar {
+        width: 100%;
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+
+        .notes-search-bar .search-icon {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            font-size: 16px;
+            pointer-events: none;
+            z-index: 2;
+            transition: color 0.3s ease;
+        }
+
+        .notes-search-bar input {
+            width: 100%;
+            padding: 14px 48px 14px 50px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 15px;
+            color: #1e293b;
+            background: #fff;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+        }
+
+            .notes-search-bar input:focus {
+                outline: none;
+                border-color: #00b8d9;
+                box-shadow: 0 0 0 4px rgba(0, 184, 217, 0.08), 0 4px 16px rgba(0, 26, 53, 0.06);
+            }
+
+                .notes-search-bar input:focus ~ .search-icon {
+                    color: #00b8d9;
+                }
+
+            .notes-search-bar input::placeholder {
+                color: #b0bec5;
+                font-weight: 400;
+            }
+
+        .notes-search-bar .search-clear {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #f1f5f9;
+            border: none;
+            color: #94a3b8;
+            font-size: 13px;
+            cursor: pointer;
+            display: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            z-index: 2;
+        }
+
+            .notes-search-bar .search-clear:hover {
+                background: #fee2e2;
+                color: #ef4444;
+            }
+
+    .notes-count-label {
+        font-size: 13px;
+        color: #94a3b8;
+        font-weight: 500;
+        margin-bottom: 20px;
+        letter-spacing: 0.2px;
+    }
+
+    /* Notes Grid */
+    .notes-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 22px;
+        min-height: 200px;
+    }
+
+    /* Premium Note Card */
+    .note-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        opacity: 0;
+        animation: noteCardFadeIn 0.4s ease forwards;
+    }
+
+        .note-card:hover {
+            border-color: transparent;
+            box-shadow: 0 8px 32px rgba(0, 26, 53, 0.10), 0 2px 8px rgba(0, 26, 53, 0.04);
+            transform: translateY(-4px);
+        }
+
+    .note-card-accent {
+        height: 4px;
+        background: linear-gradient(90deg, #00b8d9 0%, #0096c7 50%, #0077b6 100%);
+        width: 100%;
+        opacity: 0;
+        transition: opacity 0.35s ease;
+    }
+
+    .note-card:hover .note-card-accent {
+        opacity: 1;
+    }
+
+    .note-card-body {
+        padding: 22px 22px 18px 22px;
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+    }
+
+    .note-card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 16px;
+    }
+
+    .note-icon {
+        width: 46px;
+        height: 46px;
+        background: linear-gradient(135deg, #e0f7fa 0%, #ccf3ff 100%);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        transition: all 0.3s ease;
+    }
+
+    .note-card:hover .note-icon {
+        background: linear-gradient(135deg, #b2ebf2 0%, #b3e5fc 100%);
+        transform: scale(1.06);
+    }
+
+    .note-icon i {
+        font-size: 20px;
+        color: #00838f;
+    }
+
+    .note-subject-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 5px 14px;
+        border-radius: 20px;
+        font-size: 11.5px;
+        font-weight: 600;
+        letter-spacing: 0.3px;
+        text-transform: uppercase;
+        background: #f0fdf4;
+        color: #15803d;
+        border: 1px solid #bbf7d0;
+    }
+
+        .note-subject-badge[data-subject="Physics"] {
+            background: #eff6ff;
+            color: #1d4ed8;
+            border-color: #bfdbfe;
+        }
+
+        .note-subject-badge[data-subject="Chemistry"] {
+            background: #fef3c7;
+            color: #b45309;
+            border-color: #fde68a;
+        }
+
+        .note-subject-badge[data-subject="Mathematics"] {
+            background: #f0fdf4;
+            color: #15803d;
+            border-color: #bbf7d0;
+        }
+
+        .note-subject-badge[data-subject="Biology"] {
+            background: #ecfdf5;
+            color: #047857;
+            border-color: #a7f3d0;
+        }
+
+        .note-subject-badge[data-subject="English"] {
+            background: #fdf4ff;
+            color: #9333ea;
+            border-color: #e9d5ff;
+        }
+
+        .note-subject-badge[data-subject="Urdu"] {
+            background: #fff1f2;
+            color: #be123c;
+            border-color: #fecdd3;
+        }
+
+        .note-subject-badge[data-subject="Islamiat"] {
+            background: #f0fdfa;
+            color: #0f766e;
+            border-color: #99f6e4;
+        }
+
+        .note-subject-badge[data-subject="Pak-Studies"] {
+            background: #fef9c3;
+            color: #854d0e;
+            border-color: #fef08a;
+        }
+
+        .note-subject-badge[data-subject="Computer Science"] {
+            background: #eef2ff;
+            color: #4338ca;
+            border-color: #c7d2fe;
+        }
+
+    .note-card-title {
+        font-size: 17px;
+        font-weight: 700;
+        color: #0f172a;
+        margin: 0 0 6px 0;
+        line-height: 1.35;
+        letter-spacing: -0.2px;
+    }
+
+    .note-card-class {
+        font-size: 13px;
+        color: #64748b;
+        margin: 0 0 12px 0;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+        .note-card-class i {
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+    /* Description */
+    .note-card-desc {
+        font-size: 13px;
+        color: #64748b;
+        line-height: 1.55;
+        margin: 0 0 14px 0;
+        padding: 10px 14px;
+        background: #f8fafc;
+        border-radius: 8px;
+        border-left: 3px solid #00b8d9;
+        word-break: break-word;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .note-card-spacer {
+        flex: 1;
+    }
+
+    .note-card-date {
+        font-size: 12px;
+        color: #94a3b8;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 0;
+    }
+
+        .note-card-date i {
+            font-size: 12px;
+            color: #cbd5e1;
+        }
+
+    /* Open Button */
+    .note-open-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        width: 100%;
+        padding: 14px 0;
+        background: linear-gradient(135deg, #001A35 0%, #0a2a4a 100%);
+        color: #fff;
+        border: none;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        letter-spacing: 0.4px;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .note-open-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.06), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .note-open-btn:hover {
+            background: linear-gradient(135deg, #002347 0%, #003566 100%);
+            color: #fff;
+            text-decoration: none;
+        }
+
+            .note-open-btn:hover::before {
+                left: 100%;
+            }
+
+        .note-open-btn i {
+            font-size: 13px;
+            transition: transform 0.3s ease;
+        }
+
+        .note-open-btn:hover i {
+            transform: translateX(3px);
+        }
+
+    /* Empty State */
+    .notes-empty-state {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding: 70px 20px;
+    }
+
+    .notes-empty-icon {
+        width: 72px;
+        height: 72px;
+        background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 20px;
+    }
+
+        .notes-empty-icon i {
+            font-size: 30px;
+            color: #cbd5e1;
+        }
+
+    .notes-empty-state h4 {
+        font-size: 18px;
+        color: #475569;
+        margin: 0 0 8px 0;
+        font-weight: 700;
+    }
+
+    .notes-empty-state p {
+        font-size: 14px;
+        color: #94a3b8;
+        margin: 0;
+    }
+
+    /* Skeleton Loader */
+    .skeleton-card {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        overflow: hidden;
+    }
+
+    .skeleton-accent {
+        height: 4px;
+        background: #f1f5f9;
+    }
+
+    .skeleton-body {
+        padding: 22px;
+    }
+
+    .skeleton-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 18px;
+    }
+
+    .skeleton-circle {
+        width: 46px;
+        height: 46px;
+        border-radius: 12px;
+        background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+        background-size: 200% 100%;
+        animation: skeletonShimmer 1.5s ease-in-out infinite;
+    }
+
+    .skeleton-badge {
+        width: 80px;
+        height: 26px;
+        border-radius: 20px;
+        background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+        background-size: 200% 100%;
+        animation: skeletonShimmer 1.5s ease-in-out infinite;
+    }
+
+    .skeleton-line {
+        height: 14px;
+        border-radius: 6px;
+        background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+        background-size: 200% 100%;
+        animation: skeletonShimmer 1.5s ease-in-out infinite;
+        margin-bottom: 10px;
+    }
+
+        .skeleton-line.w-70 {
+            width: 70%;
+        }
+
+        .skeleton-line.w-50 {
+            width: 50%;
+        }
+
+        .skeleton-line.w-40 {
+            width: 40%;
+        }
+
+        .skeleton-line.w-90 {
+            width: 90%;
+        }
+
+        .skeleton-line.w-30 {
+            width: 30%;
+        }
+
+    .skeleton-desc {
+        height: 52px;
+        border-radius: 8px;
+        background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+        background-size: 200% 100%;
+        animation: skeletonShimmer 1.5s ease-in-out infinite;
+        margin-bottom: 12px;
+    }
+
+    .skeleton-btn {
+        height: 48px;
+        background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+        background-size: 200% 100%;
+        animation: skeletonShimmer 1.5s ease-in-out infinite;
+    }
+
+    @@keyframes skeletonShimmer {
+        0% {
+            background-position: 200% 0;
+        }
+
+        100% {
+            background-position: -200% 0;
+        }
+    }
+
+    @@keyframes noteCardFadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(12px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Responsive */
+    @@media (max-width: 1200px) {
+        .notes-grid {
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+        }
+    }
+
+    @@media (max-width: 992px) {
+        .notes-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+    }
+
+    @@media (max-width: 600px) {
+        .notes-grid {
+            grid-template-columns: 1fr;
+            gap: 14px;
+        }
+
+        .notes-page-header h2 {
+            font-size: 22px;
+        }
+
+        .notes-search-bar input {
+            padding: 12px 44px 12px 46px;
+            font-size: 14px;
+        }
+
+        .note-card-body {
+            padding: 18px 18px 14px 18px;
+        }
+
+        .note-card-title {
+            font-size: 15px;
+        }
+
+        .note-open-btn {
+            padding: 12px 0;
+            font-size: 13px;
+        }
+
+        .note-card-desc {
+            font-size: 12px;
+            padding: 8px 12px;
+        }
+    }
+
+    @@media (max-width: 400px) {
+        .note-card-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 10px;
+        }
+    }
+</style>
+
+<div class="notes-page-header">
+    <h2>Study Notes</h2>
+    <p>Access all course notes and study materials</p>
+</div>
+
+<!-- Full-Width Search -->
+<div class="notes-search-wrapper">
+    <div class="notes-search-bar">
+        <i class="fas fa-search search-icon"></i>
+        <input type="text" id="notesSearchInput" placeholder="Search notes by class, subject or description..." autocomplete="off" />
+        <button class="search-clear" id="searchClear" title="Clear search">
+            <i class="fas fa-times"></i>
+        </button>
+    </div>
+</div>
+
+<div class="notes-count-label" id="notesCountLabel"></div>
+
+<!-- Notes Grid -->
+<div class="notes-grid" id="notesGrid"></div>
+
+<script src="~/Scripts/jquery-1.10.2.min.js"></script>
+<script>
+    var searchTimer = null;
+    var isFirstLoad = true;
+
+    $(document).ready(function () {
+        showSkeletons();
+        loadNotes('');
+
+        $('#notesSearchInput').on('input', function () {
+            var val = $(this).val();
+            if (val.length > 0) {
+                $('#searchClear').css('display', 'flex');
+            } else {
+                $('#searchClear').hide();
+            }
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(function () {
+                loadNotes(val);
+            }, 350);
+        });
+
+        $('#searchClear').click(function () {
+            $('#notesSearchInput').val('').focus();
+            $(this).hide();
+            loadNotes('');
+        });
+    });
+
+    function showSkeletons() {
+        var html = '';
+        for (var i = 0; i < 6; i++) {
+            html +=
+                '<div class="skeleton-card">' +
+                '  <div class="skeleton-accent"></div>' +
+                '  <div class="skeleton-body">' +
+                '    <div class="skeleton-row">' +
+                '      <div class="skeleton-circle"></div>' +
+                '      <div class="skeleton-badge"></div>' +
+                '    </div>' +
+                '    <div class="skeleton-line w-70"></div>' +
+                '    <div class="skeleton-line w-40"></div>' +
+                '    <div class="skeleton-desc"></div>' +
+                '    <div class="skeleton-line w-30"></div>' +
+                '  </div>' +
+                '  <div class="skeleton-btn"></div>' +
+                '</div>';
+        }
+        $('#notesGrid').html(html);
+    }
+
+    function loadNotes(searchQuery) {
+        if (!isFirstLoad) {
+            $('#notesGrid').css('opacity', '0.5');
+        }
+
+        $.ajax({
+            url: '@Url.Action("GetNotes", "Checker")',
+            type: 'POST',
+            data: { searchQuery: searchQuery },
+            success: function (response) {
+                $('#notesGrid').empty().css('opacity', '1');
+                isFirstLoad = false;
+
+                if (response.success) {
+                    if (response.data.length === 0) {
+                        $('#notesGrid').html(
+                            '<div class="notes-empty-state">' +
+                            '  <div class="notes-empty-icon"><i class="fas fa-book-open"></i></div>' +
+                            '  <h4>No Notes Found</h4>' +
+                            '  <p>No study notes match your search. Try a different keyword.</p>' +
+                            '</div>'
+                        );
+                        $('#notesCountLabel').text('0 notes');
+                        return;
+                    }
+
+                    $.each(response.data, function (i, note) {
+                        var title = note.subject + ' — ' + note.className;
+
+                        var descHtml = '';
+                        if (note.description && note.description.trim() !== '') {
+                            descHtml = '<p class="note-card-desc">' + escapeHtml(note.description) + '</p>';
+                        }
+
+                        var cardHtml =
+                            '<div class="note-card" style="animation-delay:' + (i * 0.04) + 's;">' +
+                            '  <div class="note-card-accent"></div>' +
+                            '  <div class="note-card-body">' +
+                            '    <div class="note-card-header">' +
+                            '      <div class="note-icon"><i class="fas fa-file-alt"></i></div>' +
+                            '      <span class="note-subject-badge" data-subject="' + escapeAttr(note.subject) + '">' + escapeHtml(note.subject) + '</span>' +
+                            '    </div>' +
+                            '    <h4 class="note-card-title">' + escapeHtml(title) + '</h4>' +
+                            '    <p class="note-card-class"><i class="fas fa-graduation-cap"></i> ' + escapeHtml(note.className) + '</p>' +
+                            descHtml +
+                            '    <div class="note-card-spacer"></div>' +
+                            '    <div class="note-card-date"><i class="fas fa-clock"></i> Uploaded ' + note.uploadedAtPakistan + '</div>' +
+                            '  </div>' +
+                            '  <a href="' + escapeAttr(note.driveLink) + '" target="_blank" class="note-open-btn">' +
+                            '    <i class="fas fa-external-link-alt"></i> Open Notes' +
+                            '  </a>' +
+                            '</div>';
+                        $('#notesGrid').append(cardHtml);
+                    });
+
+                    $('#notesCountLabel').text(response.totalCount + ' note' + (response.totalCount !== 1 ? 's' : '') + ' available');
+                } else {
+                    $('#notesGrid').html(
+                        '<div class="notes-empty-state">' +
+                        '  <div class="notes-empty-icon"><i class="fas fa-exclamation-triangle"></i></div>' +
+                        '  <h4>Something went wrong</h4>' +
+                        '  <p>' + (response.message || 'Failed to load notes.') + '</p>' +
+                        '</div>'
+                    );
+                }
+            },
+            error: function () {
+                $('#notesGrid').empty().css('opacity', '1');
+                isFirstLoad = false;
+                $('#notesGrid').html(
+                    '<div class="notes-empty-state">' +
+                    '  <div class="notes-empty-icon"><i class="fas fa-wifi"></i></div>' +
+                    '  <h4>Connection Error</h4>' +
+                    '  <p>Unable to load notes. Please check your connection.</p>' +
+                    '</div>'
+                );
+            }
+        });
+    }
+
+    function escapeHtml(text) {
+        if (!text) return '';
+        var div = document.createElement('div');
+        div.appendChild(document.createTextNode(text));
+        return div.innerHTML;
+    }
+
+    function escapeAttr(text) {
+        if (!text) return '';
+        return text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+</script>

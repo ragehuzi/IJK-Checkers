@@ -1,0 +1,311 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Schema Namespace="IJKCheckersModel" Alias="Self" annotation:UseStrongSpatialTypes="false" xmlns:annotation="http://schemas.microsoft.com/ado/2009/02/edm/annotation" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm">
+  <EntityType Name="AdminMessage">
+    <Key>
+      <PropertyRef Name="AdminMessageID" />
+    </Key>
+    <Property Name="AdminMessageID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="CheckerID" Type="Int32" Nullable="false" />
+    <Property Name="Title" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+    <Property Name="TextMessage" Type="String" MaxLength="500" FixedLength="false" Unicode="true" Nullable="false" />
+    <Property Name="CreatedAtUtc" Type="DateTime" Nullable="false" Precision="7" />
+    <NavigationProperty Name="Checker" Relationship="Self.FK_AdminMessages_Checker" FromRole="AdminMessages" ToRole="Checkers" />
+  </EntityType>
+  <EntityType Name="Admin">
+    <Key>
+      <PropertyRef Name="AdminID" />
+    </Key>
+    <Property Name="AdminID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="AdminEmail" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
+    <Property Name="AdminUsername" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
+    <Property Name="AdminPassword" Type="String" MaxLength="255" FixedLength="false" Unicode="true" Nullable="false" />
+    <Property Name="CreatedAtUtc" Type="DateTime" Nullable="false" Precision="7" />
+  </EntityType>
+  <EntityType Name="CheckerFeedbackRequest">
+    <Key>
+      <PropertyRef Name="RequestID" />
+    </Key>
+    <Property Name="RequestID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="CheckerID" Type="Int32" Nullable="false" />
+    <Property Name="Type" Type="String" MaxLength="20" FixedLength="false" Unicode="true" Nullable="false" />
+    <Property Name="Title" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+    <Property Name="Description" Type="String" MaxLength="750" FixedLength="false" Unicode="true" />
+    <Property Name="CreatedAtUtc" Type="DateTime" Nullable="false" Precision="7" />
+    <NavigationProperty Name="Checker" Relationship="Self.FK_Feedback_Checker" FromRole="CheckerFeedbackRequest" ToRole="Checkers" />
+  </EntityType>
+  <EntityType Name="Checker">
+    <Key>
+      <PropertyRef Name="CheckerID" />
+    </Key>
+    <Property Name="CheckerID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="CheckerName" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
+    <Property Name="FullName" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
+    <Property Name="Email" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
+    <Property Name="MobileNumber" Type="String" MaxLength="20" FixedLength="false" Unicode="true" Nullable="false" />
+    <Property Name="CheckerPassword" Type="String" MaxLength="255" FixedLength="false" Unicode="true" Nullable="false" />
+    <Property Name="CreatedAtUtc" Type="DateTime" Nullable="false" Precision="7" />
+    <NavigationProperty Name="AdminMessages" Relationship="Self.FK_AdminMessages_Checker" FromRole="Checkers" ToRole="AdminMessages" />
+    <NavigationProperty Name="CheckerFeedbackRequests" Relationship="Self.FK_Feedback_Checker" FromRole="Checkers" ToRole="CheckerFeedbackRequest" />
+    <NavigationProperty Name="SetAssignments" Relationship="Self.FK_Assignments_Checker" FromRole="Checkers" ToRole="SetAssignments" />
+    <NavigationProperty Name="Notifications" Relationship="Self.FK_Notifications_Checker" FromRole="Checkers" ToRole="Notifications" />
+    <NavigationProperty Name="Permission" Relationship="Self.FK_Permissions_Checker" FromRole="Checkers" ToRole="Permission" />
+    <NavigationProperty Name="LoginDetail" Relationship="IJKCheckersModel.FK_LoginDetails_Checker" FromRole="Checker" ToRole="LoginDetail" />
+  </EntityType>
+  <EntityType Name="Note">
+    <Key>
+      <PropertyRef Name="NoteID" />
+    </Key>
+    <Property Name="NoteID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="Class" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
+    <Property Name="Subject" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+    <Property Name="DriveLink" Type="String" MaxLength="500" FixedLength="false" Unicode="true" />
+    <Property Name="UpdatedAtUtc" Type="DateTime" Nullable="false" Precision="7" />
+  </EntityType>
+  <EntityType Name="Notification">
+    <Key>
+      <PropertyRef Name="NotificationID" />
+    </Key>
+    <Property Name="NotificationID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="CheckerID" Type="Int32" />
+    <Property Name="TextMessage" Type="String" MaxLength="500" FixedLength="false" Unicode="true" Nullable="false" />
+    <Property Name="CreatedAtUtc" Type="DateTime" Nullable="false" Precision="7" />
+    <NavigationProperty Name="Checker" Relationship="Self.FK_Notifications_Checker" FromRole="Notifications" ToRole="Checkers" />
+  </EntityType>
+  <EntityType Name="Permission">
+    <Key>
+      <PropertyRef Name="CheckerID" />
+    </Key>
+    <Property Name="CheckerID" Type="Int32" Nullable="false" />
+    <Property Name="IsEditor" Type="Boolean" Nullable="false" />
+    <Property Name="IsViewer" Type="Boolean" Nullable="false" />
+    <NavigationProperty Name="Checker" Relationship="Self.FK_Permissions_Checker" FromRole="Permission" ToRole="Checkers" />
+  </EntityType>
+  <EntityType Name="SetAssignment">
+    <Key>
+      <PropertyRef Name="AssignmentID" />
+    </Key>
+    <Property Name="AssignmentID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="CheckerID" Type="Int32" Nullable="false" />
+    <Property Name="SetID" Type="Int32" Nullable="false" />
+    <Property Name="AssignedAtUtc" Type="DateTime" Nullable="false" Precision="7" />
+    <Property Name="ReturnedAtUtc" Type="DateTime" Precision="7" />
+    <Property Name="Status" Type="String" MaxLength="20" FixedLength="false" Unicode="true" Nullable="false" />
+    <NavigationProperty Name="Checker" Relationship="Self.FK_Assignments_Checker" FromRole="SetAssignments" ToRole="Checkers" />
+    <NavigationProperty Name="Set" Relationship="Self.FK_Assignments_Set" FromRole="SetAssignments" ToRole="Sets" />
+  </EntityType>
+  <EntityType Name="Set">
+    <Key>
+      <PropertyRef Name="SetID" />
+    </Key>
+    <Property Name="SetID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="Class" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
+    <Property Name="Gender" Type="String" MaxLength="10" FixedLength="false" Unicode="true" />
+    <Property Name="Field" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+    <Property Name="Subject" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+    <Property Name="TestDate" Type="DateTime" Precision="0" />
+    <Property Name="NumCopies" Type="Int32" />
+    <Property Name="CreatedAtUtc" Type="DateTime" Nullable="false" Precision="7" />
+    <NavigationProperty Name="SetAssignments" Relationship="Self.FK_Assignments_Set" FromRole="Sets" ToRole="SetAssignments" />
+    <Property Name="ImageLink" Type="String" MaxLength="500" FixedLength="false" Unicode="true" />
+    <Property Name="isAssigned" Type="Boolean" Nullable="false" />
+    <Property Name="Section" Type="String" MaxLength="10" FixedLength="false" Unicode="true" />
+  </EntityType>
+  <EntityType Name="sysdiagram">
+    <Key>
+      <PropertyRef Name="diagram_id" />
+    </Key>
+    <Property Name="name" Type="String" MaxLength="128" FixedLength="false" Unicode="true" Nullable="false" />
+    <Property Name="principal_id" Type="Int32" Nullable="false" />
+    <Property Name="diagram_id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="version" Type="Int32" />
+    <Property Name="definition" Type="Binary" MaxLength="Max" FixedLength="false" />
+  </EntityType>
+  <Association Name="FK_AdminMessages_Checker">
+    <End Role="Checkers" Type="Self.Checker" Multiplicity="1">
+      <OnDelete Action="Cascade" />
+    </End>
+    <End Role="AdminMessages" Type="Self.AdminMessage" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Checkers">
+        <PropertyRef Name="CheckerID" />
+      </Principal>
+      <Dependent Role="AdminMessages">
+        <PropertyRef Name="CheckerID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_Feedback_Checker">
+    <End Role="Checkers" Type="Self.Checker" Multiplicity="1">
+      <OnDelete Action="Cascade" />
+    </End>
+    <End Role="CheckerFeedbackRequest" Type="Self.CheckerFeedbackRequest" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Checkers">
+        <PropertyRef Name="CheckerID" />
+      </Principal>
+      <Dependent Role="CheckerFeedbackRequest">
+        <PropertyRef Name="CheckerID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_Assignments_Checker">
+    <End Role="Checkers" Type="Self.Checker" Multiplicity="1">
+      <OnDelete Action="Cascade" />
+    </End>
+    <End Role="SetAssignments" Type="Self.SetAssignment" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Checkers">
+        <PropertyRef Name="CheckerID" />
+      </Principal>
+      <Dependent Role="SetAssignments">
+        <PropertyRef Name="CheckerID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_Notifications_Checker">
+    <End Role="Checkers" Type="Self.Checker" Multiplicity="0..1">
+      <OnDelete Action="Cascade" />
+    </End>
+    <End Role="Notifications" Type="Self.Notification" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Checkers">
+        <PropertyRef Name="CheckerID" />
+      </Principal>
+      <Dependent Role="Notifications">
+        <PropertyRef Name="CheckerID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_Permissions_Checker">
+    <End Role="Checkers" Type="Self.Checker" Multiplicity="1">
+      <OnDelete Action="Cascade" />
+    </End>
+    <End Role="Permission" Type="Self.Permission" Multiplicity="0..1" />
+    <ReferentialConstraint>
+      <Principal Role="Checkers">
+        <PropertyRef Name="CheckerID" />
+      </Principal>
+      <Dependent Role="Permission">
+        <PropertyRef Name="CheckerID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_Assignments_Set">
+    <End Role="Sets" Type="Self.Set" Multiplicity="1">
+      <OnDelete Action="Cascade" />
+    </End>
+    <End Role="SetAssignments" Type="Self.SetAssignment" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Sets">
+        <PropertyRef Name="SetID" />
+      </Principal>
+      <Dependent Role="SetAssignments">
+        <PropertyRef Name="SetID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <EntityContainer Name="IJKCheckersEntities" annotation:LazyLoadingEnabled="true">
+    <EntitySet Name="AdminMessages" EntityType="Self.AdminMessage" />
+    <EntitySet Name="Admins" EntityType="Self.Admin" />
+    <EntitySet Name="CheckerFeedbackRequests" EntityType="Self.CheckerFeedbackRequest" />
+    <EntitySet Name="Checkers" EntityType="Self.Checker" />
+    <EntitySet Name="Notes" EntityType="Self.Note" />
+    <EntitySet Name="Notifications" EntityType="Self.Notification" />
+    <EntitySet Name="Permissions" EntityType="Self.Permission" />
+    <EntitySet Name="SetAssignments" EntityType="Self.SetAssignment" />
+    <EntitySet Name="Sets" EntityType="Self.Set" />
+    <EntitySet Name="sysdiagrams" EntityType="Self.sysdiagram" />
+    <AssociationSet Name="FK_AdminMessages_Checker" Association="Self.FK_AdminMessages_Checker">
+      <End Role="Checkers" EntitySet="Checkers" />
+      <End Role="AdminMessages" EntitySet="AdminMessages" />
+    </AssociationSet>
+    <AssociationSet Name="FK_Feedback_Checker" Association="Self.FK_Feedback_Checker">
+      <End Role="Checkers" EntitySet="Checkers" />
+      <End Role="CheckerFeedbackRequest" EntitySet="CheckerFeedbackRequests" />
+    </AssociationSet>
+    <AssociationSet Name="FK_Assignments_Checker" Association="Self.FK_Assignments_Checker">
+      <End Role="Checkers" EntitySet="Checkers" />
+      <End Role="SetAssignments" EntitySet="SetAssignments" />
+    </AssociationSet>
+    <AssociationSet Name="FK_Notifications_Checker" Association="Self.FK_Notifications_Checker">
+      <End Role="Checkers" EntitySet="Checkers" />
+      <End Role="Notifications" EntitySet="Notifications" />
+    </AssociationSet>
+    <AssociationSet Name="FK_Permissions_Checker" Association="Self.FK_Permissions_Checker">
+      <End Role="Checkers" EntitySet="Checkers" />
+      <End Role="Permission" EntitySet="Permissions" />
+    </AssociationSet>
+    <AssociationSet Name="FK_Assignments_Set" Association="Self.FK_Assignments_Set">
+      <End Role="Sets" EntitySet="Sets" />
+      <End Role="SetAssignments" EntitySet="SetAssignments" />
+    </AssociationSet>
+    <EntitySet Name="LoginDetails" EntityType="IJKCheckersModel.LoginDetail" />
+    <AssociationSet Name="FK_LoginDetails_Checker" Association="IJKCheckersModel.FK_LoginDetails_Checker">
+      <End Role="Checker" EntitySet="Checkers" />
+      <End Role="LoginDetail" EntitySet="LoginDetails" />
+    </AssociationSet>
+    <FunctionImport Name="sp_alterdiagram">
+      <Parameter Name="diagramname" Mode="In" Type="String" />
+      <Parameter Name="owner_id" Mode="In" Type="Int32" />
+      <Parameter Name="version" Mode="In" Type="Int32" />
+      <Parameter Name="definition" Mode="In" Type="Binary" />
+    </FunctionImport>
+    <FunctionImport Name="sp_creatediagram">
+      <Parameter Name="diagramname" Mode="In" Type="String" />
+      <Parameter Name="owner_id" Mode="In" Type="Int32" />
+      <Parameter Name="version" Mode="In" Type="Int32" />
+      <Parameter Name="definition" Mode="In" Type="Binary" />
+    </FunctionImport>
+    <FunctionImport Name="sp_dropdiagram">
+      <Parameter Name="diagramname" Mode="In" Type="String" />
+      <Parameter Name="owner_id" Mode="In" Type="Int32" />
+    </FunctionImport>
+    <FunctionImport Name="sp_helpdiagramdefinition" ReturnType="Collection(IJKCheckersModel.sp_helpdiagramdefinition_Result)">
+      <Parameter Name="diagramname" Mode="In" Type="String" />
+      <Parameter Name="owner_id" Mode="In" Type="Int32" />
+    </FunctionImport>
+    <FunctionImport Name="sp_helpdiagrams" ReturnType="Collection(IJKCheckersModel.sp_helpdiagrams_Result)">
+      <Parameter Name="diagramname" Mode="In" Type="String" />
+      <Parameter Name="owner_id" Mode="In" Type="Int32" />
+    </FunctionImport>
+    <FunctionImport Name="sp_renamediagram">
+      <Parameter Name="diagramname" Mode="In" Type="String" />
+      <Parameter Name="owner_id" Mode="In" Type="Int32" />
+      <Parameter Name="new_diagramname" Mode="In" Type="String" />
+    </FunctionImport>
+    <FunctionImport Name="sp_upgraddiagrams" />
+  </EntityContainer>
+  <EntityType Name="LoginDetail">
+    <Key>
+      <PropertyRef Name="CheckerID" />
+    </Key>
+    <Property Name="CheckerID" Type="Int32" Nullable="false" />
+    <Property Name="LastLoginAtUtc" Type="DateTime" Nullable="false" Precision="7" />
+    <NavigationProperty Name="Checker" Relationship="IJKCheckersModel.FK_LoginDetails_Checker" FromRole="LoginDetail" ToRole="Checker" />
+  </EntityType>
+  <Association Name="FK_LoginDetails_Checker">
+    <End Type="IJKCheckersModel.Checker" Role="Checker" Multiplicity="1">
+      <OnDelete Action="Cascade" />
+    </End>
+    <End Type="IJKCheckersModel.LoginDetail" Role="LoginDetail" Multiplicity="0..1" />
+    <ReferentialConstraint>
+      <Principal Role="Checker">
+        <PropertyRef Name="CheckerID" />
+      </Principal>
+      <Dependent Role="LoginDetail">
+        <PropertyRef Name="CheckerID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <ComplexType Name="sp_helpdiagramdefinition_Result">
+    <Property Type="Int32" Name="version" Nullable="true" />
+    <Property Type="Binary" Name="definition" Nullable="true" />
+  </ComplexType>
+  <ComplexType Name="sp_helpdiagrams_Result">
+    <Property Type="String" Name="Database" Nullable="true" MaxLength="128" />
+    <Property Type="String" Name="Name" Nullable="false" MaxLength="128" />
+    <Property Type="Int32" Name="ID" Nullable="false" />
+    <Property Type="String" Name="Owner" Nullable="true" MaxLength="128" />
+    <Property Type="Int32" Name="OwnerID" Nullable="false" />
+  </ComplexType>
+</Schema>

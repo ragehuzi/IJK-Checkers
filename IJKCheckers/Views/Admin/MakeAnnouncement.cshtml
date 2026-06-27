@@ -1,0 +1,1452 @@
+﻿@{
+                
+   ViewBag.Title = "Make Announcement";
+   Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+
+<style>
+    /* =============================================
+       CONTAINER - wider, less side padding
+       ============================================= */
+    .announcement-container {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 24px 20px;
+    }
+
+    /* =============================================
+       PAGE HEADER - prettier, themed
+       ============================================= */
+    .page-header {
+        background: linear-gradient(135deg, #001A35 0%, #003366 60%, #00d4ff22 100%);
+        border-radius: 16px;
+        padding: 32px 36px;
+        margin-bottom: 28px;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 8px 30px rgba(0, 26, 53, 0.18);
+    }
+
+        .page-header::before {
+            content: '';
+            position: absolute;
+            top: -40px;
+            right: -40px;
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            background: rgba(0, 212, 255, 0.08);
+        }
+
+        .page-header::after {
+            content: '';
+            position: absolute;
+            bottom: -30px;
+            right: 120px;
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: rgba(0, 212, 255, 0.05);
+        }
+
+        .page-header h1 {
+            font-size: 30px;
+            font-weight: 700;
+            color: white;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            position: relative;
+            z-index: 1;
+        }
+
+            .page-header h1 .header-icon {
+                width: 48px;
+                height: 48px;
+                background: rgba(0, 212, 255, 0.15);
+                border: 2px solid rgba(0, 212, 255, 0.35);
+                border-radius: 12px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 20px;
+                color: #00d4ff;
+                flex-shrink: 0;
+            }
+
+        .page-header p {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.65);
+            margin: 6px 0 0 62px;
+            position: relative;
+            z-index: 1;
+        }
+
+    /* =============================================
+       SIMPLE ALERT BANNER
+       ============================================= */
+    .simple-alert {
+        display: none;
+        padding: 12px 18px;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 500;
+        margin-bottom: 18px;
+        align-items: center;
+        gap: 10px;
+    }
+
+        .simple-alert.show {
+            display: flex;
+        }
+
+        .simple-alert.alert-success {
+            background: #eafaf1;
+            border: 1px solid #a9dfbf;
+            color: #1e8449;
+        }
+
+        .simple-alert.alert-error {
+            background: #fdedec;
+            border: 1px solid #f1948a;
+            color: #c0392b;
+        }
+
+        .simple-alert i {
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .simple-alert .alert-msg {
+            flex: 1;
+        }
+
+        .simple-alert .alert-close {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 18px;
+            color: inherit;
+            opacity: 0.6;
+            line-height: 1;
+            padding: 0;
+        }
+
+            .simple-alert .alert-close:hover {
+                opacity: 1;
+            }
+
+    /* =============================================
+       CREATE FORM CARD
+       ============================================= */
+    .create-card {
+        background: white;
+        border-radius: 12px;
+        padding: 24px 26px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        margin-bottom: 30px;
+    }
+
+    .create-card-title {
+        font-size: 16px;
+        font-weight: 700;
+        color: #001A35;
+        margin-bottom: 18px;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+    }
+
+        .create-card-title i {
+            color: #00d4ff;
+        }
+
+    .form-group {
+        margin-bottom: 16px;
+    }
+
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: #444;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+            .form-group label .required-star {
+                color: #e74c3c;
+                margin-left: 2px;
+            }
+
+        .form-group input[type="text"],
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1.5px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #333;
+            background: #fafafa;
+            transition: all 0.2s ease;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+
+            .form-group input[type="text"]:focus,
+            .form-group textarea:focus,
+            .form-group select:focus {
+                outline: none;
+                border-color: #00d4ff;
+                box-shadow: 0 0 0 3px rgba(0,212,255,0.1);
+                background: white;
+            }
+
+            .form-group input[type="text"].input-error,
+            .form-group textarea.input-error,
+            .form-group select.input-error {
+                border-color: #e74c3c;
+                box-shadow: 0 0 0 3px rgba(231,76,60,0.1);
+            }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 90px;
+        }
+
+    .field-error {
+        font-size: 12px;
+        color: #e74c3c;
+        margin-top: 4px;
+        display: none;
+        font-weight: 500;
+    }
+
+        .field-error.show {
+            display: block;
+        }
+
+    .btn-post {
+        background: linear-gradient(135deg, #001A35 0%, #002347 100%);
+        color: white;
+        border: none;
+        padding: 11px 26px;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s ease;
+        margin-top: 4px;
+    }
+
+        .btn-post:hover {
+            background: linear-gradient(135deg, #000d1c 0%, #001A35 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 14px rgba(0,26,53,0.25);
+        }
+
+        .btn-post:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+    /* =============================================
+       PREVIOUS ANNOUNCEMENTS
+       ============================================= */
+    .prev-section-title {
+        font-size: 17px;
+        font-weight: 700;
+        color: #001A35;
+        margin-bottom: 14px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .prev-count-badge {
+        background: rgba(0,212,255,0.15);
+        color: #00a0b8;
+        border-radius: 20px;
+        padding: 2px 10px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .ann-card {
+        background: white;
+        border-radius: 12px;
+        padding: 18px 20px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+        margin-bottom: 12px;
+        transition: all 0.3s ease;
+        animation: slideInUp 0.35s ease;
+    }
+
+        .ann-card:hover {
+            box-shadow: 0 4px 16px rgba(0,0,0,0.11);
+        }
+
+    .ann-card-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 10px;
+        margin-bottom: 8px;
+        flex-wrap: wrap;
+    }
+
+    .ann-title-text {
+        font-size: 15px;
+        font-weight: 700;
+        color: #001A35;
+        flex: 1;
+    }
+
+    .ann-date-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        background: #f4f4f4;
+        color: #777;
+        border-radius: 6px;
+        padding: 4px 10px;
+        font-size: 11px;
+        font-weight: 500;
+        white-space: nowrap;
+    }
+
+    .ann-message-text {
+        font-size: 13px;
+        color: #555;
+        line-height: 1.55;
+        margin-bottom: 12px;
+        word-break: break-word;
+    }
+
+    .ann-card-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .recipient-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        border-radius: 14px;
+        padding: 4px 12px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .tag-global {
+        background: rgba(52,152,219,0.1);
+        color: #2980b9;
+    }
+
+    .tag-personal {
+        background: rgba(155,89,182,0.1);
+        color: #8e44ad;
+    }
+
+    .ann-actions {
+        display: flex;
+        gap: 8px;
+    }
+
+    .btn-edit-ann {
+        background: none;
+        border: 1px solid #00d4ff;
+        color: #00d4ff;
+        padding: 5px 14px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 12px;
+        font-weight: 600;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+        .btn-edit-ann:hover {
+            background: #00d4ff;
+            color: white;
+        }
+
+    .btn-delete-ann {
+        background: none;
+        border: 1px solid #e74c3c;
+        color: #e74c3c;
+        padding: 5px 14px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 12px;
+        font-weight: 600;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+        .btn-delete-ann:hover {
+            background: #e74c3c;
+            color: white;
+        }
+
+    .empty-prev {
+        text-align: center;
+        padding: 40px 20px;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+    }
+
+        .empty-prev i {
+            font-size: 40px;
+            color: #ddd;
+            margin-bottom: 12px;
+        }
+
+        .empty-prev p {
+            color: #aaa;
+            font-size: 14px;
+        }
+
+    /* Load More */
+    .load-more-container {
+        text-align: center;
+        margin-top: 10px;
+        margin-bottom: 30px;
+    }
+
+    .btn-load-more {
+        background: linear-gradient(135deg, #001A35 0%, #002347 100%);
+        color: white;
+        padding: 11px 36px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .btn-load-more:hover:not(:disabled) {
+            background: linear-gradient(135deg, #000d1c 0%, #001A35 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,26,53,0.3);
+        }
+
+        .btn-load-more:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-load-more .btn-spinner {
+            display: none;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #fff;
+            border-top: 2px solid transparent;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        .btn-load-more.loading .btn-spinner {
+            display: inline-block;
+        }
+
+        .btn-load-more.loading .btn-icon {
+            display: none;
+        }
+
+    /* =============================================
+       MODALS
+       ============================================= */
+    .modal-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,26,53,0.75);
+        z-index: 2000;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        box-sizing: border-box;
+    }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+    .modal-box {
+        background: white;
+        border-radius: 14px;
+        width: 100%;
+        max-width: 500px;
+        max-height: 88vh;
+        overflow-y: auto;
+        box-shadow: 0 15px 40px rgba(0,26,53,0.35);
+        animation: slideUp 0.3s ease;
+        margin: 0;
+    }
+
+    .modal-header {
+        background: linear-gradient(135deg, #001A35 0%, #002347 100%);
+        color: white;
+        padding: 18px 22px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        border-top-left-radius: 14px;
+        border-top-right-radius: 14px;
+    }
+
+        .modal-header i {
+            font-size: 18px;
+            color: #00d4ff;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 700;
+            flex: 1;
+        }
+
+        .modal-header .modal-close {
+            background: none;
+            border: none;
+            color: rgba(255,255,255,0.7);
+            font-size: 20px;
+            cursor: pointer;
+            padding: 0;
+            line-height: 1;
+        }
+
+            .modal-header .modal-close:hover {
+                color: white;
+            }
+
+    .modal-subtext {
+        font-size: 12px;
+        color: #888;
+        padding: 10px 22px 0 22px;
+    }
+
+    .modal-body {
+        padding: 18px 22px;
+    }
+
+    .modal-footer {
+        padding: 14px 22px;
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        border-top: 1px solid #eee;
+    }
+
+    .btn-modal-cancel {
+        background: #f4f4f4;
+        color: #444;
+        border: 1px solid #ddd;
+        padding: 10px 22px;
+        border-radius: 7px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 500;
+        transition: all 0.2s;
+    }
+
+        .btn-modal-cancel:hover {
+            background: #e9e9e9;
+        }
+
+    .btn-modal-save {
+        background: linear-gradient(135deg, #00d4ff, #00b8e6);
+        color: white;
+        border: none;
+        padding: 10px 22px;
+        border-radius: 7px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        transition: all 0.2s;
+    }
+
+        .btn-modal-save:hover {
+            background: linear-gradient(135deg, #00b8e6, #009ec4);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0,212,255,0.3);
+        }
+
+    /* =============================================
+       DELETE DIALOG
+       ============================================= */
+    .delete-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,26,53,0.75);
+        z-index: 2100;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        box-sizing: border-box;
+    }
+
+        .delete-overlay.show {
+            display: flex;
+        }
+
+    .delete-box {
+        background: white;
+        border-radius: 12px;
+        width: 100%;
+        max-width: 400px;
+        overflow: hidden;
+        box-shadow: 0 12px 35px rgba(0,26,53,0.3);
+        animation: slideUp 0.3s ease;
+        margin: 0;
+    }
+
+    .delete-header {
+        background: #fff0f0;
+        padding: 16px 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border-bottom: 1px solid #fdd;
+    }
+
+        .delete-header i {
+            color: #e74c3c;
+            font-size: 20px;
+        }
+
+        .delete-header h3 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 700;
+            color: #c0392b;
+        }
+
+    .delete-body {
+        padding: 24px 20px;
+        font-size: 15px;
+        color: #555;
+        line-height: 1.5;
+        text-align: center;
+    }
+
+    .delete-footer {
+        padding: 14px 20px;
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        border-top: 1px solid #eee;
+    }
+
+    .btn-delete-confirm {
+        background: #e74c3c;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 7px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.2s;
+    }
+
+        .btn-delete-confirm:hover {
+            background: #c0392b;
+        }
+
+    /* =============================================
+       LOADING OVERLAY
+       ============================================= */
+    body.loading-active::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0,26,53,0.55);
+        z-index: 9998;
+        backdrop-filter: blur(2px);
+    }
+
+    #loadingOverlay {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        z-index: 9999;
+    }
+
+        #loadingOverlay.hidden {
+            display: none !important;
+        }
+
+        #loadingOverlay.show {
+            display: block !important;
+        }
+
+    .loading-box {
+        background: white;
+        border-radius: 12px;
+        padding: 36px;
+        text-align: center;
+        box-shadow: 0 15px 40px rgba(0,26,53,0.35);
+        min-width: 180px;
+    }
+
+        .loading-box .spinner {
+            width: 44px;
+            height: 44px;
+            border: 4px solid rgba(0,212,255,0.2);
+            border-top: 4px solid #00d4ff;
+            border-radius: 50%;
+            animation: spin .3s linear infinite;
+            margin: 0 auto 16px;
+        }
+
+        .loading-box .loading-text {
+            color: #333;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+    /* Animations */
+    @@keyframes spin {
+        0% {
+            transform: rotate(0deg);
+        }
+
+        100% {
+            transform: rotate(360deg);
+        }
+    }
+
+    @@keyframes slideInUp {
+        from {
+            opacity: 0;
+            transform: translateY(18px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+        }
+
+        to {
+            opacity: 1;
+        }
+    }
+
+    @@keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(25px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* =============================================
+       RESPONSIVE
+       ============================================= */
+    @@media (max-width: 768px) {
+        .announcement-container {
+            padding: 16px 12px;
+        }
+
+        .page-header {
+            padding: 22px 20px;
+        }
+
+            .page-header h1 {
+                font-size: 22px;
+            }
+
+            .page-header p {
+                margin-left: 0;
+                margin-top: 6px;
+            }
+    }
+
+    @@media (max-width: 480px) {
+        .announcement-container {
+            padding: 12px 8px;
+        }
+
+        .page-header {
+            padding: 18px 16px;
+            border-radius: 12px;
+        }
+
+            .page-header h1 {
+                font-size: 19px;
+                gap: 10px;
+            }
+
+                .page-header h1 .header-icon {
+                    width: 38px;
+                    height: 38px;
+                    font-size: 16px;
+                }
+
+            .page-header p {
+                font-size: 13px;
+                margin-left: 0;
+            }
+
+        .create-card {
+            padding: 16px 14px;
+        }
+
+        .ann-card {
+            padding: 14px 14px;
+        }
+
+        .ann-card-top {
+            flex-direction: column;
+        }
+
+        .modal-overlay,
+        .delete-overlay {
+            padding: 12px;
+        }
+
+        .modal-box,
+        .delete-box {
+            max-width: 100%;
+        }
+
+        .modal-footer,
+        .delete-footer {
+            flex-direction: column;
+        }
+
+        .btn-modal-cancel,
+        .btn-modal-save,
+        .btn-delete-confirm {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+
+<!-- Loading Overlay -->
+<div class="hidden" id="loadingOverlay">
+    <div class="loading-box">
+        <div class="spinner"></div>
+        <div class="loading-text">Loading...</div>
+    </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal-overlay" id="editModal">
+    <div class="modal-box">
+        <div class="modal-header">
+            <i class="fas fa-pencil-alt"></i>
+            <h3>Edit Announcement</h3>
+            <button class="modal-close" onclick="closeEditModal()">&times;</button>
+        </div>
+        <p class="modal-subtext">Make changes to your announcement. Click save when you're done.</p>
+        <div class="modal-body">
+            <input type="hidden" id="editNotifID" />
+            <div class="form-group">
+                <label>Title <span class="required-star">*</span></label>
+                <input type="text" id="editTitle" placeholder="e.g., Today is Off Day" />
+                <div class="field-error" id="editTitleError">Title is required</div>
+            </div>
+            <div class="form-group">
+                <label>Message <span class="required-star">*</span></label>
+                <textarea id="editMessage" rows="4" placeholder="Enter announcement details..."></textarea>
+                <div class="field-error" id="editMessageError">Message is required</div>
+            </div>
+            <div class="form-group">
+                <label>Recipient</label>
+                <select id="editRecipient">
+                    <option value="0">All Checkers</option>
+                </select>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-modal-cancel" onclick="closeEditModal()">Cancel</button>
+            <button class="btn-modal-save" onclick="saveEditAnnouncement()">
+                <i class="fas fa-save"></i> Save Changes
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Dialog -->
+<div class="delete-overlay" id="deleteDialog">
+    <div class="delete-box">
+        <div class="delete-header">
+            <i class="fas fa-trash-alt"></i>
+            <h3>Delete Announcement</h3>
+        </div>
+        <div class="delete-body">
+            Are you sure you want to delete this announcement?
+        </div>
+        <div class="delete-footer">
+            <button class="btn-modal-cancel" onclick="closeDeleteDialog()">Cancel</button>
+            <button class="btn-delete-confirm" onclick="confirmDeleteAnnouncement()">
+                <i class="fas fa-trash-alt"></i> Delete
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="announcement-container">
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <h1>
+            <span class="header-icon"><i class="fas fa-bullhorn"></i></span>
+            Make Announcement
+        </h1>
+        <p>Broadcast updates and important notices to your checkers instantly</p>
+    </div>
+
+    <!-- Simple Alert Banner -->
+    <div class="simple-alert" id="mainAlert">
+        <i id="mainAlertIcon" class="fas fa-check-circle"></i>
+        <span class="alert-msg" id="mainAlertMsg"></span>
+        <button class="alert-close" onclick="dismissAlert()">&times;</button>
+    </div>
+
+    <!-- Create Form -->
+    <div class="create-card">
+        <div class="create-card-title">
+            <i class="fas fa-plus-circle"></i> Create New Announcement
+        </div>
+        <div class="form-group">
+            <label>Title <span class="required-star">*</span></label>
+            <input type="text" id="newTitle" placeholder="e.g., Today is Off Day" />
+            <div class="field-error" id="newTitleError">Title is required</div>
+        </div>
+        <div class="form-group">
+            <label>Message <span class="required-star">*</span></label>
+            <textarea id="newMessage" rows="4" placeholder="Enter announcement details..."></textarea>
+            <div class="field-error" id="newMessageError">Message is required</div>
+        </div>
+        <div class="form-group">
+            <label>Recipient</label>
+            <select id="newRecipient">
+                <option value="0">All Checkers</option>
+            </select>
+        </div>
+        <button class="btn-post" id="postBtn" onclick="postAnnouncement()">
+            <i class="fas fa-bullhorn"></i> Post Announcement
+        </button>
+    </div>
+
+    <!-- Previous Announcements -->
+    <div class="prev-section-title">
+        Previous Announcements <span class="prev-count-badge" id="prevCountBadge">0</span>
+    </div>
+    <div id="prevAnnouncementsList"></div>
+    <div class="load-more-container" id="loadMoreContainer" style="display:none;">
+        <button class="btn-load-more" id="loadMoreBtn" type="button">
+            <span class="btn-spinner"></span>
+            <span class="btn-icon"><i class="fas fa-chevron-down"></i></span>
+            Load More
+        </button>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    var $j = jQuery.noConflict();
+
+    var allAnnouncements = [];
+    var currentSkip = 0;
+    var totalCount = 0;
+    var isLoading = false;
+    var pendingDeleteID = null;
+    var minimumLoadTime = 400;
+
+    $j(document).ready(function () {
+        loadCheckers();
+        loadAnnouncements();
+
+        $j(document).on('click', '#loadMoreBtn', function (e) {
+            e.preventDefault();
+            if (isLoading) return;
+            loadMoreAnnouncements();
+        });
+
+        $j('#newTitle').on('input', function () { clearFieldError('newTitle', 'newTitleError'); });
+        $j('#newMessage').on('input', function () { clearFieldError('newMessage', 'newMessageError'); });
+        $j('#editTitle').on('input', function () { clearFieldError('editTitle', 'editTitleError'); });
+        $j('#editMessage').on('input', function () { clearFieldError('editMessage', 'editMessageError'); });
+    });
+
+    // =============================================
+    // SIMPLE ALERT FUNCTIONS
+    // =============================================
+    function showAlert(message, type) {
+        var alert = document.getElementById('mainAlert');
+        var icon = document.getElementById('mainAlertIcon');
+        var msg = document.getElementById('mainAlertMsg');
+
+        alert.className = 'simple-alert show ' + (type === 'success' ? 'alert-success' : 'alert-error');
+        icon.className = 'fas ' + (type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle');
+        msg.textContent = message;
+
+        // Scroll to top of container so user sees it
+        var container = document.querySelector('.announcement-container');
+        if (container) container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+        clearTimeout(window._alertTimer);
+        window._alertTimer = setTimeout(dismissAlert, 4000);
+    }
+
+    function dismissAlert() {
+        document.getElementById('mainAlert').classList.remove('show');
+    }
+
+    // =============================================
+    // VALIDATION FUNCTIONS
+    // =============================================
+    function setFieldError(inputId, errorId, message) {
+        $j('#' + inputId).addClass('input-error');
+        $j('#' + errorId).text(message).addClass('show');
+    }
+
+    function clearFieldError(inputId, errorId) {
+        $j('#' + inputId).removeClass('input-error');
+        $j('#' + errorId).removeClass('show');
+    }
+
+    function clearAllCreateErrors() {
+        clearFieldError('newTitle', 'newTitleError');
+        clearFieldError('newMessage', 'newMessageError');
+    }
+
+    function clearAllEditErrors() {
+        clearFieldError('editTitle', 'editTitleError');
+        clearFieldError('editMessage', 'editMessageError');
+    }
+
+    function validateCreateForm() {
+        var isValid = true;
+        clearAllCreateErrors();
+        if (!$j('#newTitle').val().trim()) {
+            setFieldError('newTitle', 'newTitleError', 'Title is required');
+            isValid = false;
+        }
+        if (!$j('#newMessage').val().trim()) {
+            setFieldError('newMessage', 'newMessageError', 'Message is required');
+            isValid = false;
+        }
+        return isValid;
+    }
+
+    function validateEditForm() {
+        var isValid = true;
+        clearAllEditErrors();
+        if (!$j('#editTitle').val().trim()) {
+            setFieldError('editTitle', 'editTitleError', 'Title is required');
+            isValid = false;
+        }
+        if (!$j('#editMessage').val().trim()) {
+            setFieldError('editMessage', 'editMessageError', 'Message is required');
+            isValid = false;
+        }
+        return isValid;
+    }
+
+    // =============================================
+    // CHECKERS DROPDOWN
+    // =============================================
+    function loadCheckers() {
+        $j.ajax({
+            url: '@Url.Action("GetCheckersForAnnouncement", "Admin")',
+            type: 'POST',
+            dataType: 'json',
+            success: function (response) {
+                if (response.success) {
+                    var opts = '<option value="0">All Checkers</option>';
+                    if (response.data && response.data.length > 0) {
+                        response.data.forEach(function (c) {
+                            var permissions = [];
+                            if (c.isEditor) permissions.push('Editor');
+                            if (c.isViewer) permissions.push('Viewer');
+                            var permLabel = permissions.length > 0 ? ' (' + permissions.join(', ') + ')' : '';
+                            opts += '<option value="' + c.checkerID + '">' + escapeHtml(c.fullName) + permLabel + '</option>';
+                        });
+                    }
+                    $j('#newRecipient').html(opts);
+                    $j('#editRecipient').html(opts);
+                }
+            },
+            error: function () {
+                console.error('Failed to load checkers');
+            }
+        });
+    }
+
+    // =============================================
+    // LOADING HELPERS
+    // =============================================
+    function showLoadingOverlay() {
+        isLoading = true;
+        $j('body').addClass('loading-active');
+        $j('#loadingOverlay').removeClass('hidden').addClass('show');
+    }
+
+    function hideLoadingOverlay() {
+        isLoading = false;
+        $j('body').removeClass('loading-active');
+        $j('#loadingOverlay').removeClass('show').addClass('hidden');
+    }
+
+    function delayedHideLoading(startTime) {
+        var elapsed = Date.now() - startTime;
+        var remaining = minimumLoadTime - elapsed;
+        if (remaining > 0) {
+            setTimeout(function () { hideLoadingOverlay(); }, remaining);
+        } else {
+            hideLoadingOverlay();
+        }
+    }
+
+    // =============================================
+    // POST ANNOUNCEMENT
+    // =============================================
+    function postAnnouncement() {
+        if (!validateCreateForm()) return;
+
+        var title = $j('#newTitle').val().trim();
+        var message = $j('#newMessage').val().trim();
+        var recipientID = parseInt($j('#newRecipient').val());
+
+        $j('#postBtn').prop('disabled', true);
+        showLoadingOverlay();
+        var startTime = Date.now();
+
+        $j.ajax({
+            url: '@Url.Action("PostAnnouncement", "Admin")',
+            type: 'POST',
+            dataType: 'json',
+            data: { title: title, message: message, recipientCheckerID: recipientID },
+            success: function (response) {
+                if (response.success) {
+                    showAlert('Announcement posted successfully!', 'success');
+                    $j('#newTitle').val('');
+                    $j('#newMessage').val('');
+                    $j('#newRecipient').val('0');
+                    clearAllCreateErrors();
+                    currentSkip = 0;
+                    allAnnouncements = [];
+                    loadAnnouncements();
+                } else {
+                    showAlert(response.message || 'Failed to post announcement.', 'error');
+                }
+            },
+            error: function () {
+                showAlert('Connection error. Please try again.', 'error');
+            },
+            complete: function () {
+                delayedHideLoading(startTime);
+                $j('#postBtn').prop('disabled', false);
+            }
+        });
+    }
+
+    // =============================================
+    // LOAD ANNOUNCEMENTS
+    // =============================================
+    function loadAnnouncements() {
+        var startTime = Date.now();
+        showLoadingOverlay();
+
+        $j.ajax({
+            url: '@Url.Action("GetAnnouncements", "Admin")',
+            type: 'POST',
+            dataType: 'json',
+            data: { skip: 0, pageSize: 10 },
+            success: function (response) {
+                if (response.success) {
+                    allAnnouncements = response.data || [];
+                    totalCount = response.totalCount || 0;
+                    currentSkip = response.loadedCount || allAnnouncements.length;
+                    renderAnnouncements(allAnnouncements);
+                    $j('#prevCountBadge').text(totalCount);
+                    if (response.hasMore) {
+                        $j('#loadMoreContainer').show();
+                    } else {
+                        $j('#loadMoreContainer').hide();
+                    }
+                } else {
+                    $j('#prevAnnouncementsList').html('<div class="empty-prev"><i class="fas fa-exclamation-circle"></i><p>' + escapeHtml(response.message || 'Error loading announcements') + '</p></div>');
+                }
+            },
+            error: function () {
+                $j('#prevAnnouncementsList').html('<div class="empty-prev"><i class="fas fa-exclamation-circle"></i><p>Failed to load announcements</p></div>');
+            },
+            complete: function () {
+                delayedHideLoading(startTime);
+            }
+        });
+    }
+
+    function loadMoreAnnouncements() {
+        if (isLoading) return;
+
+        var startTime = Date.now();
+        var btn = $j('#loadMoreBtn');
+        btn.addClass('loading').prop('disabled', true);
+        showLoadingOverlay();
+
+        $j.ajax({
+            url: '@Url.Action("GetAnnouncements", "Admin")',
+            type: 'POST',
+            dataType: 'json',
+            data: { skip: currentSkip, pageSize: 10 },
+            success: function (response) {
+                if (response.success) {
+                    var newItems = response.data || [];
+                    allAnnouncements = allAnnouncements.concat(newItems);
+                    currentSkip = response.loadedCount || allAnnouncements.length;
+                    renderAnnouncements(allAnnouncements);
+                    if (!response.hasMore) {
+                        $j('#loadMoreContainer').hide();
+                    }
+                }
+            },
+            error: function () {
+                showAlert('Failed to load more announcements.', 'error');
+            },
+            complete: function () {
+                delayedHideLoading(startTime);
+                btn.removeClass('loading').prop('disabled', false);
+            }
+        });
+    }
+
+    function renderAnnouncements(items) {
+        var container = $j('#prevAnnouncementsList');
+
+        if (!items || items.length === 0) {
+            container.html('<div class="empty-prev"><i class="fas fa-inbox"></i><p>No announcements yet</p></div>');
+            return;
+        }
+
+        var html = '';
+        items.forEach(function (n) {
+            var displayTitle = n.title || 'Announcement';
+            var tagHtml = n.isGlobal
+                ? '<span class="recipient-tag tag-global"><i class="fas fa-users"></i> Sent to: All Checkers</span>'
+                : '<span class="recipient-tag tag-personal"><i class="fas fa-user"></i> Sent to: ' + escapeHtml(n.recipientLabel || 'Individual') + '</span>';
+
+            html += '<div class="ann-card" data-id="' + n.notificationID + '">'
+                + '<div class="ann-card-top">'
+                + '<div class="ann-title-text">' + escapeHtml(displayTitle) + '</div>'
+                + '<span class="ann-date-badge"><i class="fas fa-calendar-alt"></i> ' + escapeHtml(n.createdAtPakistan || '') + '</span>'
+                + '</div>'
+                + '<div class="ann-message-text">' + escapeHtml(n.textMessage || '') + '</div>'
+                + '<div class="ann-card-footer">'
+                + tagHtml
+                + '<div class="ann-actions">'
+                + '<button class="btn-edit-ann" onclick="openEditModal(' + n.notificationID + ', \'' + escapeJsString(n.title || '') + '\', \'' + escapeJsString(n.textMessage || '') + '\', ' + (n.isGlobal ? 0 : (n.checkerID || 0)) + ')">'
+                + '<i class="fas fa-pencil-alt"></i>'
+                + '</button>'
+                + '<button class="btn-delete-ann" onclick="openDeleteDialog(' + n.notificationID + ')">'
+                + '<i class="fas fa-trash-alt"></i>'
+                + '</button>'
+                + '</div>'
+                + '</div>'
+                + '</div>';
+        });
+
+        container.html(html);
+    }
+
+    // =============================================
+    // EDIT MODAL FUNCTIONS
+    // =============================================
+    function openEditModal(id, title, message, checkerID) {
+        $j('#editNotifID').val(id);
+        $j('#editTitle').val(title || '');
+        $j('#editMessage').val(message || '');
+        $j('#editRecipient').val(checkerID || 0);
+        clearAllEditErrors();
+        $j('#editModal').addClass('show');
+        document.body.style.overflow = 'hidden';
+    }
+
+    window.openEditModal = openEditModal;
+
+    function closeEditModal() {
+        $j('#editModal').removeClass('show');
+        document.body.style.overflow = 'auto';
+        clearAllEditErrors();
+    }
+
+    window.closeEditModal = closeEditModal;
+
+    function saveEditAnnouncement() {
+        if (!validateEditForm()) return;
+
+        var id = $j('#editNotifID').val();
+        var title = $j('#editTitle').val().trim();
+        var message = $j('#editMessage').val().trim();
+        var recipientID = parseInt($j('#editRecipient').val());
+
+        showLoadingOverlay();
+        var startTime = Date.now();
+
+        $j.ajax({
+            url: '@Url.Action("EditAnnouncement", "Admin")',
+            type: 'POST',
+            dataType: 'json',
+            data: { notificationID: id, title: title, message: message, recipientCheckerID: recipientID },
+            success: function (response) {
+                if (response.success) {
+                    closeEditModal();
+                    showAlert('Announcement updated successfully!', 'success');
+                    currentSkip = 0;
+                    allAnnouncements = [];
+                    loadAnnouncements();
+                } else {
+                    showAlert(response.message || 'Update failed.', 'error');
+                }
+            },
+            error: function () {
+                showAlert('Connection error. Please try again.', 'error');
+            },
+            complete: function () {
+                delayedHideLoading(startTime);
+            }
+        });
+    }
+
+    window.saveEditAnnouncement = saveEditAnnouncement;
+
+    // =============================================
+    // DELETE DIALOG FUNCTIONS
+    // =============================================
+    function openDeleteDialog(id) {
+        pendingDeleteID = id;
+        $j('#deleteDialog').addClass('show');
+        document.body.style.overflow = 'hidden';
+    }
+
+    window.openDeleteDialog = openDeleteDialog;
+
+    function closeDeleteDialog() {
+        pendingDeleteID = null;
+        $j('#deleteDialog').removeClass('show');
+        document.body.style.overflow = 'auto';
+    }
+
+    window.closeDeleteDialog = closeDeleteDialog;
+
+    function confirmDeleteAnnouncement() {
+        if (!pendingDeleteID) return;
+
+        showLoadingOverlay();
+        var startTime = Date.now();
+
+        $j.ajax({
+            url: '@Url.Action("DeleteAnnouncement", "Admin")',
+            type: 'POST',
+            dataType: 'json',
+            data: { notificationID: pendingDeleteID },
+            success: function (response) {
+                if (response.success) {
+                    closeDeleteDialog();
+                    showAlert('Announcement deleted successfully!', 'success');
+                    currentSkip = 0;
+                    allAnnouncements = [];
+                    loadAnnouncements();
+                } else {
+                    showAlert(response.message || 'Failed to delete.', 'error');
+                }
+            },
+            error: function () {
+                showAlert('Connection error. Please try again.', 'error');
+            },
+            complete: function () {
+                delayedHideLoading(startTime);
+            }
+        });
+    }
+
+    window.confirmDeleteAnnouncement = confirmDeleteAnnouncement;
+
+    // =============================================
+    // HELPER FUNCTIONS
+    // =============================================
+    function escapeHtml(text) {
+        if (!text) return '';
+        var div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    function escapeJsString(text) {
+        if (!text) return '';
+        return (text + '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\n/g, '\\n').replace(/\r/g, '\\r');
+    }
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+            closeEditModal();
+            closeDeleteDialog();
+        }
+    });
+
+    document.getElementById('editModal').addEventListener('click', function (e) {
+        if (e.target === this) closeEditModal();
+    });
+
+    document.getElementById('deleteDialog').addEventListener('click', function (e) {
+        if (e.target === this) closeDeleteDialog();
+    });
+</script>

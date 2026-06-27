@@ -1,0 +1,319 @@
+﻿@model IJKCheckers.Set
+
+@{
+    ViewBag.Title = "Add Sets";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .add-sets-container {
+        max-width: 1100px;
+        margin: 0 auto;
+    }
+
+    .page-title {
+        font-size: 32px;
+        font-weight: 600;
+        color: #1a1a1a;
+        margin-bottom: 30px;
+    }
+
+    .form-card {
+        background: white;
+        border-radius: 12px;
+        padding: 40px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .form-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 20px;
+        font-weight: 600;
+        color: #1a1a1a;
+        margin-bottom: 30px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid #e5e5e5;
+    }
+
+        .form-header::before {
+            content: '+';
+            font-size: 24px;
+            color: #1a1a1a;
+        }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+        margin-bottom: 24px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+    label {
+        font-size: 14px;
+        font-weight: 500;
+        color: #1a1a1a;
+        margin-bottom: 8px;
+    }
+
+    .optional-label {
+        color: #999;
+        font-weight: 400;
+    }
+
+    select, input[type="date"], input[type="number"], input[type="url"], input[type="text"] {
+        width: 100%;
+        padding: 12px 16px;
+        font-size: 14px;
+        color: #1a1a1a;
+        background-color: #f8f8f8;
+        border: 1px solid #e5e5e5;
+        border-radius: 8px;
+        outline: none;
+        transition: all 0.2s;
+        appearance: none;
+        font-family: inherit;
+    }
+
+    select {
+        background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%23666' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 16px center;
+        padding-right: 40px;
+        cursor: pointer;
+    }
+
+    input[type="date"] {
+        background-image: url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M12.6667 2.66667H3.33333C2.59695 2.66667 2 3.26362 2 4V13.3333C2 14.0697 2.59695 14.6667 3.33333 14.6667H12.6667C13.403 14.6667 14 14.0697 14 13.3333V4C14 3.26362 13.403 2.66667 12.6667 2.66667Z' stroke='%23666' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M10.6667 1.33333V4' stroke='%23666' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M5.33333 1.33333V4' stroke='%23666' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M2 6.66667H14' stroke='%23666' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 16px center;
+        padding-right: 40px;
+        cursor: pointer;
+    }
+
+    input::placeholder {
+        color: #999;
+    }
+
+    select:focus, input:focus {
+        background-color: white;
+        border-color: #0066cc;
+    }
+
+    .helper-text {
+        font-size: 12px;
+        color: #666;
+        margin-top: 6px;
+    }
+
+    .btn-add {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 24px;
+        background-color: #1a2332;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s;
+        margin-top: 10px;
+    }
+
+        .btn-add::before {
+            content: '+';
+            font-size: 18px;
+        }
+
+        .btn-add:hover {
+            background-color: #2a3442;
+        }
+
+        .btn-add:active {
+            transform: scale(0.98);
+        }
+
+    .alert {
+        padding: 12px 16px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        font-size: 14px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .alert-success {
+        background-color: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+    }
+
+    .alert-error {
+        background-color: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+    }
+
+    .alert i {
+        font-size: 16px;
+    }
+
+    @@media (max-width: 768px) {
+        .form-row {
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        .form-card {
+            padding: 24px;
+        }
+
+        .add-sets-container {
+            padding: 0;
+        }
+    }
+</style>
+
+<div class="add-sets-container">
+    <h1 class="page-title">Add Sets</h1>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            <i class="fas fa-check-circle"></i>
+            <span>@TempData["Success"]</span>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-error">
+            <i class="fas fa-exclamation-circle"></i>
+            <span>@TempData["Error"]</span>
+        </div>
+    }
+
+    <div class="form-card">
+        <div class="form-header">Add New Set</div>
+
+        @using (Html.BeginForm("AddSets", "Admin", FormMethod.Post, new { @class = "add-set-form" }))
+        {
+            @Html.AntiForgeryToken()
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="Class">Class</label>
+                    @Html.DropDownListFor(m => m.Class, new SelectList(new[]
+                    {
+                        new { Value = "", Text = "Select class" },
+                        new { Value = "IX", Text = "IX" },
+                        new { Value = "X", Text = "X" },
+                        new { Value = "XI", Text = "XI" },
+                        new { Value = "XII", Text = "XII" }
+                    }, "Value", "Text"), new { @class = "form-control", required = "required" })
+                </div>
+
+                <div class="form-group">
+                    <label for="Gender">Gender</label>
+                    @Html.DropDownListFor(m => m.Gender, new SelectList(new[]
+                    {
+                        new { Value = "", Text = "Select gender" },
+                        new { Value = "Boys", Text = "Boys" },
+                        new { Value = "Girls", Text = "Girls" }
+                    }, "Value", "Text"), new { @class = "form-control", required = "required" })
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="Section">Section</label>
+                    @Html.DropDownListFor(m => m.Section, new SelectList(new[]
+                    {
+                        new { Value = "", Text = "Select section" },
+                        new { Value = "A", Text = "A" },
+                        new { Value = "B", Text = "B" },
+                        new { Value = "C", Text = "C" },
+                        new { Value = "D", Text = "D" },
+                        new { Value = "E", Text = "E" },
+                        new { Value = "F", Text = "F" },
+                        new { Value = "G", Text = "G" },
+                        new { Value = "H", Text = "H" }
+                    }, "Value", "Text"), new { @class = "form-control", required = "required" })
+                </div>
+
+                <div class="form-group">
+                    <label for="Field">Field</label>
+                    @Html.DropDownListFor(m => m.Field, new SelectList(new[]
+                    {
+                        new { Value = "", Text = "Select field" },
+                        new { Value = "Pre-Engineering", Text = "Pre-Engineering" },
+                        new { Value = "Pre-Medical", Text = "Pre-Medical" },
+                        new { Value = "Computer Science", Text = "Computer Science" },
+                        new { Value = "General Science", Text = "General Science" }
+                    }, "Value", "Text"), new { @class = "form-control", required = "required" })
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="Subject">Subject</label>
+                    @Html.DropDownListFor(m => m.Subject, new SelectList(new[]
+                    {
+                        new { Value = "", Text = "Select subject" },
+                        new { Value = "Physics", Text = "Physics" },
+                        new { Value = "Chemistry", Text = "Chemistry" },
+                        new { Value = "Mathematics", Text = "Mathematics" },
+                        new { Value = "Biology", Text = "Biology" },
+                        new { Value = "English", Text = "English" },
+                        new { Value = "Urdu", Text = "Urdu" },
+                        new { Value = "Islamiat", Text = "Islamiat" },
+                        new { Value = "Pak-Studies", Text = "Pak-Studies" },
+                        new { Value = "Computer Science", Text = "Computer Science" }
+                    }, "Value", "Text"), new { @class = "form-control", required = "required" })
+                </div>
+
+                <div class="form-group">
+                    <label for="TestDate">Date of Test</label>
+                    @Html.TextBoxFor(m => m.TestDate, new { @type = "date", @class = "form-control", required = "required", placeholder = "dd/mm/yyyy" })
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="NumCopies">Total Number of Copies</label>
+                    @Html.TextBoxFor(m => m.NumCopies, new { @type = "number", @class = "form-control", required = "required", placeholder = "e.g., 50", min = "1" })
+                </div>
+
+                <div class="form-group">
+                    <label for="ImageLink">Test Paper Link (Google Drive) <span class="optional-label">(Optional)</span></label>
+                    @Html.TextBoxFor(m => m.ImageLink, new { @type = "url", @class = "form-control", placeholder = "https://drive.google.com/file/d/..." })
+                    <span class="helper-text">Paste the Google Drive link to the test paper PDF</span>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-add">Add Set</button>
+        }
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    $(document).ready(function () {
+        setTimeout(function () {
+            $('.alert').fadeOut('slow');
+        }, 5000);
+    });
+</script>

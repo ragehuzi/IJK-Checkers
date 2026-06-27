@@ -1,0 +1,1112 @@
+﻿@model IEnumerable<dynamic>
+@{
+    ViewBag.Title = "See Current Sets";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    // Helper function to get Pakistan time
+    Func<DateTime> GetPakistanTime = () =>
+    {
+        try
+        {
+            TimeZoneInfo pakistanTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Pakistan Standard Time");
+            return TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, pakistanTimeZone);
+        }
+        catch
+        {
+    // Fallback if timezone not found
+    return DateTime.UtcNow.AddHours(5); // Pakistan is UTC+5
+}
+    };
+
+    var pakistanNow = GetPakistanTime();
+    var previousSets = ViewBag.PreviousSets as IEnumerable<dynamic>;
+    bool hasMorePreviousSets = ViewBag.HasMorePreviousSets ?? false;
+}
+
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    .page-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    .page-header {
+        margin-bottom: 30px;
+    }
+
+        .page-header h2 {
+            font-size: 28px;
+            font-weight: 600;
+            color: #001A35;
+            margin-bottom: 10px;
+        }
+
+    /* Search Bar */
+    .search-container {
+        margin-bottom: 30px;
+    }
+
+    .search-box {
+        position: relative;
+        width: 100%;
+        max-width: 100%;
+    }
+
+        .search-box input {
+            width: 100%;
+            padding: 14px 20px 14px 45px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+        }
+
+            .search-box input:focus {
+                outline: none;
+                border-color: #001A35;
+                box-shadow: 0 0 0 3px rgba(0, 26, 53, 0.1);
+            }
+
+        .search-box i {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+            font-size: 16px;
+        }
+
+    /* Section Headers */
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #001A35;
+    }
+
+        .section-header h3 {
+            font-size: 22px;
+            font-weight: 600;
+            color: #001A35;
+        }
+
+        .section-header .count-badge {
+            background: #001A35;
+            color: white;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+    /* Sets Grid - Responsive */
+    .sets-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 20px;
+        margin-bottom: 50px;
+    }
+
+    /* Set Card - Compact Size */
+    .set-card {
+        background: white;
+        border: 2px solid #e0e0e0;
+        border-radius: 10px;
+        padding: 16px;
+        transition: all 0.3s ease;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        height: fit-content;
+    }
+
+        .set-card:hover {
+            box-shadow: 0 4px 12px rgba(0, 26, 53, 0.1);
+            transform: translateY(-2px);
+        }
+
+        /* Border colors based on status */
+        .set-card.overdue {
+            border-color: #ff4444;
+            background: #fff5f5;
+        }
+
+        .set-card.approaching {
+            border-color: #ffa500;
+            background: #fffaf0;
+        }
+
+        .set-card.completed {
+            border-color: #28a745;
+            background: #f0f9f4;
+        }
+
+    /* Status Banner - Compact */
+    .status-banner {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        padding: 6px 12px;
+        border-radius: 8px 8px 0 0;
+        font-size: 12px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+        .status-banner.overdue {
+            background: #ffe6e6;
+            color: #d32f2f;
+        }
+
+        .status-banner.approaching {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-banner.completed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-banner i {
+            font-size: 14px;
+        }
+
+    .set-card.overdue .card-content,
+    .set-card.approaching .card-content,
+    .set-card.completed .card-content {
+        margin-top: 35px;
+    }
+
+    /* =============================================
+       CARD CONTENT - 3-column grid by default
+       ============================================= */
+    .card-content {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr); /* 3 boxes per row on all screens */
+        gap: 6px;
+        margin-bottom: 12px;
+    }
+
+    /* Info Group - Compact & Small */
+    .info-group {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding: 5px 6px;
+        background: #f8f9fa;
+        border-radius: 5px;
+        min-width: 0; /* prevent overflow in grid */
+    }
+
+        .info-group label {
+            font-size: 9px;
+            color: #666;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+            .info-group label i {
+                color: #00d4ff;
+                font-size: 10px;
+                width: 12px;
+                text-align: center;
+                flex-shrink: 0;
+            }
+
+        .info-group .value {
+            font-size: 11px;
+            color: #001A35;
+            font-weight: 600;
+            word-break: break-word;
+            line-height: 1.3;
+        }
+
+        /* Full-width info groups span all 3 columns */
+        .info-group.full-width {
+            grid-column: span 3;
+        }
+
+    /* Status Badge */
+    .status-badge {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 16px;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+
+        .status-badge.in-progress {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-badge.completed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+    /* Card Actions - Compact */
+    .card-actions {
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px solid #e0e0e0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .btn-view {
+        background: #00d4ff;
+        color: white;
+        padding: 6px 16px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 12px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+        .btn-view:hover {
+            background: #00b8e6;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 212, 255, 0.3);
+            text-decoration: none;
+            color: white;
+        }
+
+        .btn-view i {
+            font-size: 14px;
+        }
+
+    /* Load More Button */
+    .load-more-container {
+        text-align: center;
+        margin-top: 20px;
+        margin-bottom: 30px;
+    }
+
+    .btn-load-more {
+        background: #001A35;
+        color: white;
+        padding: 10px 30px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .btn-load-more:hover {
+            background: #003366;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 26, 53, 0.3);
+        }
+
+        .btn-load-more:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-load-more i {
+            font-size: 16px;
+        }
+
+        .btn-load-more .spinner {
+            display: none;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #ffffff;
+            border-top: 2px solid transparent;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        .btn-load-more.loading .spinner {
+            display: inline-block;
+        }
+
+        .btn-load-more.loading .icon {
+            display: none;
+        }
+
+    @@keyframes spin {
+        0% {
+            transform: rotate(0deg);
+        }
+
+        100% {
+            transform: rotate(360deg);
+        }
+    }
+
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 40px 20px;
+        background: #f8f9fa;
+        border-radius: 10px;
+        margin-bottom: 30px;
+        grid-column: 1 / -1;
+    }
+
+        .empty-state i {
+            font-size: 48px;
+            color: #ccc;
+            margin-bottom: 15px;
+        }
+
+        .empty-state h4 {
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .empty-state p {
+            color: #999;
+            font-size: 13px;
+        }
+
+    /* =============================================
+       RESPONSIVE BREAKPOINTS
+       ============================================= */
+
+    /* Mobile - Single card column, 3 info boxes per row */
+    @@media (max-width: 480px) {
+        .page-container {
+            padding: 10px;
+        }
+
+        .page-header h2 {
+            font-size: 20px;
+        }
+
+        .section-header h3 {
+            font-size: 18px;
+        }
+
+        .sets-grid {
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .card-content {
+            grid-template-columns: repeat(3, 1fr); /* 3 info boxes per row on mobile */
+            gap: 5px;
+        }
+
+        .info-group {
+            padding: 4px 5px;
+        }
+
+            .info-group label {
+                font-size: 8px;
+            }
+
+            .info-group .value {
+                font-size: 10px;
+            }
+
+            .info-group label i {
+                font-size: 9px;
+                width: 10px;
+            }
+
+            .info-group.full-width {
+                grid-column: span 3;
+            }
+
+        .set-card {
+            padding: 12px;
+        }
+    }
+
+    /* Small Mobile (very small screens) */
+    @@media (max-width: 360px) {
+        .card-content {
+            grid-template-columns: repeat(3, 1fr);
+            gap: 4px;
+        }
+
+        .info-group label {
+            font-size: 7.5px;
+        }
+
+        .info-group .value {
+            font-size: 9.5px;
+        }
+    }
+
+    /* Tablet - 2 card columns, 3 info boxes per row */
+    @@media (min-width: 481px) and (max-width: 1024px) {
+        .sets-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .card-content {
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+        }
+    }
+
+    /* Small Desktop - 3 card columns */
+    @@media (min-width: 1025px) and (max-width: 1200px) {
+        .sets-grid {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .card-content {
+            grid-template-columns: repeat(3, 1fr);
+        }
+    }
+
+    /* Large Desktop - 4 card columns, can fit more info boxes */
+    @@media (min-width: 1201px) {
+        .sets-grid {
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        }
+
+        .card-content {
+            grid-template-columns: repeat(3, 1fr); /* keep 3, clean and readable */
+        }
+
+        .info-group label {
+            font-size: 10px;
+        }
+
+        .info-group .value {
+            font-size: 12px;
+        }
+    }
+</style>
+
+<div class="page-container">
+    <!-- Page Header -->
+    <div class="page-header">
+        <h2>See Current Sets</h2>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="search-container">
+        <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchInput" placeholder="Search by class, section, checker, gender, or field...">
+        </div>
+    </div>
+
+    <!-- Current Sets Section -->
+    <div class="section-header">
+        <h3>Current Sets</h3>
+        <span class="count-badge" id="currentCount">@(Model != null ? Model.Count() : 0)</span>
+    </div>
+
+    <div class="sets-grid" id="currentSetsGrid">
+        @if (Model != null && Model.Any())
+        {
+            foreach (var set in Model)
+            {
+                string cardClass = "";
+                string statusBanner = "";
+                DateTime? returnDate = null;
+                DateTime? assignedDate = null;
+                DateTime? testDate = null;
+                int setID = 0;
+                string checkerName = "N/A";
+                string className = "N/A";
+                string subject = "N/A";
+                string setSectionName = "N/A";
+                string gender = "N/A";
+                string field = "N/A";
+                int? numCopies = 0;
+                string imageLink = "";
+
+                try
+                {
+                    // Safely extract values using reflection
+                    var returnDateObj = set.GetType().GetProperty("ReturnedAtPakistan")?.GetValue(set, null);
+                    if (returnDateObj != null && returnDateObj is DateTime)
+                    {
+                        returnDate = (DateTime)returnDateObj;
+                    }
+
+                    var assignedDateObj = set.GetType().GetProperty("AssignedAtPakistan")?.GetValue(set, null);
+                    if (assignedDateObj != null && assignedDateObj is DateTime)
+                    {
+                        assignedDate = (DateTime)assignedDateObj;
+                    }
+
+                    var testDateObj = set.GetType().GetProperty("TestDate")?.GetValue(set, null);
+                    if (testDateObj != null && testDateObj is DateTime)
+                    {
+                        testDate = (DateTime)testDateObj;
+                    }
+
+                    var setIDObj = set.GetType().GetProperty("SetID")?.GetValue(set, null);
+                    if (setIDObj != null && setIDObj is int)
+                    {
+                        setID = (int)setIDObj;
+                    }
+
+                    checkerName = set.GetType().GetProperty("CheckerName")?.GetValue(set, null) as string ?? "N/A";
+                    className = set.GetType().GetProperty("Class")?.GetValue(set, null) as string ?? "N/A";
+                    subject = set.GetType().GetProperty("Subject")?.GetValue(set, null) as string ?? "N/A";
+                    setSectionName = set.GetType().GetProperty("SetSectionName")?.GetValue(set, null) as string ?? "N/A";
+                    gender = set.GetType().GetProperty("Gender")?.GetValue(set, null) as string ?? "N/A";
+                    field = set.GetType().GetProperty("Field")?.GetValue(set, null) as string ?? "N/A";
+                    numCopies = set.GetType().GetProperty("NumCopies")?.GetValue(set, null) as int? ?? 0;
+                    imageLink = set.GetType().GetProperty("ImageLink")?.GetValue(set, null) as string ?? "";
+                }
+                catch
+                {
+                    // Fallback to dynamic access
+                    try
+                    {
+                        dynamic dynamicSet = set;
+                        returnDate = dynamicSet.ReturnedAtPakistan;
+                        assignedDate = dynamicSet.AssignedAtPakistan;
+                        testDate = dynamicSet.TestDate;
+                        setID = dynamicSet.SetID ?? 0;
+                        checkerName = dynamicSet.CheckerName ?? "N/A";
+                        className = dynamicSet.Class ?? "N/A";
+                        subject = dynamicSet.Subject ?? "N/A";
+                        setSectionName = dynamicSet.SetSectionName ?? "N/A";
+                        gender = dynamicSet.Gender ?? "N/A";
+                        field = dynamicSet.Field ?? "N/A";
+                        numCopies = dynamicSet.NumCopies ?? 0;
+                        imageLink = dynamicSet.ImageLink ?? "";
+                    }
+                    catch
+                    {
+                        // Ignore errors
+                    }
+                }
+
+                // Determine card class and status banner based on return date
+                if (returnDate.HasValue)
+                {
+                    DateTime today = pakistanNow.Date;
+
+                    if (returnDate.Value.Date < today)
+                    {
+                        cardClass = "overdue";
+                        statusBanner = "<div class='status-banner overdue'><i class='fas fa-exclamation-circle'></i> Overdue - Return date passed</div>";
+                    }
+                    else if (returnDate.Value.Date == today)
+                    {
+                        cardClass = "approaching";
+                        statusBanner = "<div class='status-banner approaching'><i class='fas fa-clock'></i> Due Today</div>";
+                    }
+                }
+
+                <div class="set-card @cardClass"
+                     data-class="@className.ToLower()"
+                     data-subject="@subject.ToLower()"
+                     data-checker="@checkerName.ToLower()"
+                     data-gender="@gender.ToLower()"
+                     data-field="@field.ToLower()"
+                     data-setsectionname="@setSectionName.ToLower()"
+                     data-setid="@setID">
+                    @Html.Raw(statusBanner)
+
+                    <div class="card-content">
+                        <div class="info-group">
+                            <label><i class="fas fa-id-badge"></i> Set ID</label>
+                            <span class="value">SET-@setID.ToString("D4")</span>
+                        </div>
+                        <div class="info-group">
+                            <label><i class="fas fa-graduation-cap"></i> Class</label>
+                            <span class="value">@className</span>
+                        </div>
+                        <div class="info-group">
+                            <label><i class="fas fa-user-tie"></i> Checker</label>
+                            <span class="value">@checkerName</span>
+                        </div>
+                        <div class="info-group">
+                            <label><i class="fas fa-bookmark"></i> Section</label>
+                            <span class="value">@setSectionName</span>
+                        </div>
+                        <div class="info-group">
+                            <label><i class="fas fa-users"></i> Gender</label>
+                            <span class="value">@gender</span>
+                        </div>
+                        <div class="info-group">
+                            <label><i class="fas fa-stream"></i> Field</label>
+                            <span class="value">@field</span>
+                        </div>
+                        <div class="info-group">
+                            <label><i class="fas fa-book-open"></i> Subject</label>
+                            <span class="value">@subject</span>
+                        </div>
+                        <div class="info-group">
+                            <label><i class="fas fa-layer-group"></i> Copies</label>
+                            <span class="value">@(numCopies ?? 0)</span>
+                        </div>
+                        <div class="info-group">
+                            <label><i class="fas fa-calendar-alt"></i> Received</label>
+                            <span class="value">@(assignedDate.HasValue ? assignedDate.Value.ToString("dd MMM yyyy") : "N/A")</span>
+                        </div>
+                        <div class="info-group">
+                            <label><i class="fas fa-hourglass-end"></i> Return By</label>
+                            <span class="value">@(returnDate.HasValue ? returnDate.Value.ToString("dd MMM yyyy") : "N/A")</span>
+                        </div>
+                        @if (testDate.HasValue)
+                        {
+                            <div class="info-group">
+                                <label><i class="fas fa-calendar-check"></i> Test Date</label>
+                                <span class="value">@testDate.Value.ToString("dd MMM yyyy")</span>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="card-actions">
+                        <span class="status-badge in-progress">In Progress</span>
+                        @if (!string.IsNullOrEmpty(imageLink))
+                        {
+                            <a href="@imageLink" target="_blank" class="btn-view">
+                                <i class="fas fa-external-link-alt"></i> View Paper
+                            </a>
+                        }
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="empty-state">
+                <i class="fas fa-folder-open"></i>
+                <h4>No Current Sets</h4>
+                <p>You don't have any sets assigned at the moment.</p>
+            </div>
+        }
+    </div>
+
+    <!-- Previous Sets Section -->
+    <div class="section-header">
+        <h3>Previous Sets</h3>
+        <span class="count-badge" id="previousCount">@(previousSets != null ? previousSets.Count() : 0)</span>
+    </div>
+
+    <div class="sets-grid" id="previousSetsGrid">
+        @if (previousSets != null && previousSets.Any())
+        {
+            foreach (var set in previousSets)
+            {
+                DateTime? returnDate = null;
+                DateTime? assignedDate = null;
+                DateTime? testDate = null;
+                int setID = 0;
+                string checkerName = "N/A";
+                string className = "N/A";
+                string subject = "N/A";
+                string setSectionName = "N/A";
+                string gender = "N/A";
+                string field = "N/A";
+                int? numCopies = 0;
+                string imageLink = "";
+
+                try
+                {
+                    // Safely extract values using reflection
+                    var returnDateObj = set.GetType().GetProperty("ReturnedAtPakistan")?.GetValue(set, null);
+                    if (returnDateObj != null && returnDateObj is DateTime)
+                    {
+                        returnDate = (DateTime)returnDateObj;
+                    }
+
+                    var assignedDateObj = set.GetType().GetProperty("AssignedAtPakistan")?.GetValue(set, null);
+                    if (assignedDateObj != null && assignedDateObj is DateTime)
+                    {
+                        assignedDate = (DateTime)assignedDateObj;
+                    }
+
+                    var testDateObj = set.GetType().GetProperty("TestDate")?.GetValue(set, null);
+                    if (testDateObj != null && testDateObj is DateTime)
+                    {
+                        testDate = (DateTime)testDateObj;
+                    }
+
+                    var setIDObj = set.GetType().GetProperty("SetID")?.GetValue(set, null);
+                    if (setIDObj != null && setIDObj is int)
+                    {
+                        setID = (int)setIDObj;
+                    }
+
+                    checkerName = set.GetType().GetProperty("CheckerName")?.GetValue(set, null) as string ?? "N/A";
+                    className = set.GetType().GetProperty("Class")?.GetValue(set, null) as string ?? "N/A";
+                    subject = set.GetType().GetProperty("Subject")?.GetValue(set, null) as string ?? "N/A";
+                    setSectionName = set.GetType().GetProperty("SetSectionName")?.GetValue(set, null) as string ?? "N/A";
+                    gender = set.GetType().GetProperty("Gender")?.GetValue(set, null) as string ?? "N/A";
+                    field = set.GetType().GetProperty("Field")?.GetValue(set, null) as string ?? "N/A";
+                    numCopies = set.GetType().GetProperty("NumCopies")?.GetValue(set, null) as int? ?? 0;
+                    imageLink = set.GetType().GetProperty("ImageLink")?.GetValue(set, null) as string ?? "";
+                }
+                catch
+                {
+                    // Fallback to dynamic access
+                    try
+                    {
+                        dynamic dynamicSet = set;
+                        returnDate = dynamicSet.ReturnedAtPakistan;
+                        assignedDate = dynamicSet.AssignedAtPakistan;
+                        testDate = dynamicSet.TestDate;
+                        setID = dynamicSet.SetID ?? 0;
+                        checkerName = dynamicSet.CheckerName ?? "N/A";
+                        className = dynamicSet.Class ?? "N/A";
+                        subject = dynamicSet.Subject ?? "N/A";
+                        setSectionName = dynamicSet.SetSectionName ?? "N/A";
+                        gender = dynamicSet.Gender ?? "N/A";
+                        field = dynamicSet.Field ?? "N/A";
+                        numCopies = dynamicSet.NumCopies ?? 0;
+                        imageLink = dynamicSet.ImageLink ?? "";
+                    }
+                    catch
+                    {
+                        // Ignore errors
+                    }
+                }
+
+                <div class="set-card completed"
+                     data-class="@className.ToLower()"
+                     data-subject="@subject.ToLower()"
+                     data-checker="@checkerName.ToLower()"
+                     data-gender="@gender.ToLower()"
+                     data-field="@field.ToLower()"
+                     data-setsectionname="@setSectionName.ToLower()"
+                     data-setid="@setID">
+                    <div class='status-banner completed'><i class='fas fa-check-circle'></i> Completed</div>
+
+                    <div class="card-content">
+                        <div class="info-group">
+                            <label><i class="fas fa-id-badge"></i> Set ID</label>
+                            <span class="value">SET-@setID.ToString("D4")</span>
+                        </div>
+                        <div class="info-group">
+                            <label><i class="fas fa-graduation-cap"></i> Class</label>
+                            <span class="value">@className</span>
+                        </div>
+                        <div class="info-group">
+                            <label><i class="fas fa-user-tie"></i> Checker</label>
+                            <span class="value">@checkerName</span>
+                        </div>
+                        <div class="info-group">
+                            <label><i class="fas fa-bookmark"></i> Section</label>
+                            <span class="value">@setSectionName</span>
+                        </div>
+                        <div class="info-group">
+                            <label><i class="fas fa-users"></i> Gender</label>
+                            <span class="value">@gender</span>
+                        </div>
+                        <div class="info-group">
+                            <label><i class="fas fa-stream"></i> Field</label>
+                            <span class="value">@field</span>
+                        </div>
+                        <div class="info-group">
+                            <label><i class="fas fa-book-open"></i> Subject</label>
+                            <span class="value">@subject</span>
+                        </div>
+                        <div class="info-group">
+                            <label><i class="fas fa-layer-group"></i> Copies</label>
+                            <span class="value">@(numCopies ?? 0)</span>
+                        </div>
+                        <div class="info-group">
+                            <label><i class="fas fa-calendar-alt"></i> Received</label>
+                            <span class="value">@(assignedDate.HasValue ? assignedDate.Value.ToString("dd MMM yyyy") : "N/A")</span>
+                        </div>
+                        <div class="info-group">
+                            <label><i class="fas fa-calendar-check"></i> Returned</label>
+                            <span class="value">@(returnDate.HasValue ? returnDate.Value.ToString("dd MMM yyyy") : "N/A")</span>
+                        </div>
+                        @if (testDate.HasValue)
+                        {
+                            <div class="info-group">
+                                <label><i class="fas fa-calendar-day"></i> Test Date</label>
+                                <span class="value">@testDate.Value.ToString("dd MMM yyyy")</span>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="card-actions">
+                        <span class="status-badge completed">Completed</span>
+                        @if (!string.IsNullOrEmpty(imageLink))
+                        {
+                            <a href="@imageLink" target="_blank" class="btn-view">
+                                <i class="fas fa-external-link-alt"></i> View Paper
+                            </a>
+                        }
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="empty-state">
+                <i class="fas fa-history"></i>
+                <h4>No Previous Sets</h4>
+                <p>You haven't completed any sets yet.</p>
+            </div>
+        }
+    </div>
+
+    <!-- Load More Button -->
+    @if (ViewBag.HasMorePreviousSets != null && (bool)ViewBag.HasMorePreviousSets)
+    {
+        <div class="load-more-container">
+            <button type="button" class="btn-load-more" id="loadMoreBtn">
+                <span class="spinner"></span>
+                <i class="fas fa-chevron-down icon"></i>
+                Load More
+            </button>
+        </div>
+    }
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@3.2.12/dist/jquery.validate.unobtrusive.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+        // Track current count (starts at initial load)
+        var currentCount = @(ViewBag.PreviousSets != null ? ((IEnumerable<dynamic>)ViewBag.PreviousSets).Count() : 0);
+
+        console.log('Initial count:', currentCount);
+
+        // Search functionality
+        $('#searchInput').on('keyup', function () {
+            var searchText = $(this).val().toLowerCase();
+
+            // Search in current sets
+            $('#currentSetsGrid .set-card').each(function () {
+                var className = $(this).data('class') || '';
+                var subject = $(this).data('subject') || '';
+                var checker = $(this).data('checker') || '';
+                var gender = $(this).data('gender') || '';
+                var field = $(this).data('field') || '';
+                var setSectionName = $(this).data('setsectionname') || '';
+
+                if (className.includes(searchText) ||
+                    subject.includes(searchText) ||
+                    checker.includes(searchText) ||
+                    gender.includes(searchText) ||
+                    field.includes(searchText) ||
+                    setSectionName.includes(searchText)) {
+                    $(this).show();
+                } else {
+                    $(this).hide();
+                }
+            });
+
+            // Search in previous sets
+            $('#previousSetsGrid .set-card').each(function () {
+                var className = $(this).data('class') || '';
+                var subject = $(this).data('subject') || '';
+                var checker = $(this).data('checker') || '';
+                var gender = $(this).data('gender') || '';
+                var field = $(this).data('field') || '';
+                var setSectionName = $(this).data('setsectionname') || '';
+
+                if (className.includes(searchText) ||
+                    subject.includes(searchText) ||
+                    checker.includes(searchText) ||
+                    gender.includes(searchText) ||
+                    field.includes(searchText) ||
+                    setSectionName.includes(searchText)) {
+                    $(this).show();
+                } else {
+                    $(this).hide();
+                }
+            });
+
+            // Update counts
+            var currentVisibleCount = $('#currentSetsGrid .set-card:visible').length;
+            var previousVisibleCount = $('#previousSetsGrid .set-card:visible').length;
+            $('#currentCount').text(currentVisibleCount);
+            $('#previousCount').text(previousVisibleCount);
+        });
+
+        // Load More functionality
+        $('#loadMoreBtn').on('click', function () {
+            console.log('Load More button clicked!');
+
+            var $btn = $(this);
+            $btn.addClass('loading').prop('disabled', true);
+
+            // Increment count by 5
+            var newCount = currentCount + 5;
+
+            console.log('Current count:', currentCount, 'New count:', newCount);
+
+            $.ajax({
+                url: '@Url.Action("LoadMorePreviousSets", "Checker")',
+                type: 'POST',
+                data: { count: newCount },
+                dataType: 'json',
+                success: function (response) {
+                    console.log('Response received:', response);
+
+                    if (response.success) {
+                        // Clear existing previous sets
+                        $('#previousSetsGrid').empty();
+
+                        // Add all sets (including previously loaded ones)
+                        if (response.sets && response.sets.length > 0) {
+                            response.sets.forEach(function (set) {
+                                var cardHtml = createPreviousSetCard(set);
+                                $('#previousSetsGrid').append(cardHtml);
+                            });
+
+                            // Update current count
+                            currentCount = response.sets.length;
+                            $('#previousCount').text(currentCount);
+
+                            console.log('Updated count to:', currentCount);
+                        }
+
+                        // Hide button if no more sets
+                        if (!response.hasMore) {
+                            console.log('No more sets, hiding button');
+                            $('.load-more-container').hide();
+                        }
+                    } else {
+                        alert('Error: ' + (response.message || 'Unknown error occurred'));
+                    }
+
+                    $btn.removeClass('loading').prop('disabled', false);
+                },
+                error: function (xhr, status, error) {
+                    console.error('AJAX Error:', status, error);
+                    console.error('Response Text:', xhr.responseText);
+
+                    if (xhr.status === 401) {
+                        alert('Your session has expired. Please login again.');
+                        window.location.href = '@Url.Action("Login", "Login")';
+                    } else {
+                        alert('Failed to load more sets. Please try again.');
+                    }
+
+                    $btn.removeClass('loading').prop('disabled', false);
+                }
+            });
+        });
+
+        // Helper function to create previous set card HTML
+        function createPreviousSetCard(set) {
+            var testDateHtml = '';
+            if (set.TestDate) {
+                testDateHtml = `
+                    <div class="info-group">
+                        <label><i class="fas fa-calendar-day"></i> Test Date</label>
+                        <span class="value">${set.TestDate}</span>
+                    </div>
+                `;
+            }
+
+            var viewPaperHtml = '';
+            if (set.ImageLink) {
+                viewPaperHtml = `
+                    <a href="${set.ImageLink}" target="_blank" class="btn-view">
+                        <i class="fas fa-external-link-alt"></i> View Paper
+                    </a>
+                `;
+            }
+
+            // ✅ Format SetID as SET-XXXX
+            var formattedSetID = 'SET-' + String(set.SetID).padStart(4, '0');
+
+            return `
+                <div class="set-card completed"
+                     data-class="${set.Class.toLowerCase()}"
+                     data-subject="${set.Subject.toLowerCase()}"
+                     data-checker="${set.CheckerName.toLowerCase()}"
+                     data-gender="${set.Gender.toLowerCase()}"
+                     data-field="${set.Field.toLowerCase()}"
+                     data-setsectionname="${(set.SetSectionName || 'N/A').toLowerCase()}"
+                     data-setid="${set.SetID}">
+                    <div class='status-banner completed'><i class='fas fa-check-circle'></i> Completed</div>
+
+                    <div class="card-content">
+                        <div class="info-group">
+                            <label><i class="fas fa-id-badge"></i> Set ID</label>
+                            <span class="value">${formattedSetID}</span>
+                        </div>
+                        <div class="info-group">
+                            <label><i class="fas fa-graduation-cap"></i> Class</label>
+                            <span class="value">${set.Class}</span>
+                        </div>
+                        <div class="info-group">
+                            <label><i class="fas fa-user-tie"></i> Checker</label>
+                            <span class="value">${set.CheckerName}</span>
+                        </div>
+                        <div class="info-group">
+                            <label><i class="fas fa-bookmark"></i> Section</label>
+                            <span class="value">${set.SetSectionName || 'N/A'}</span>
+                        </div>
+                        <div class="info-group">
+                            <label><i class="fas fa-users"></i> Gender</label>
+                            <span class="value">${set.Gender}</span>
+                        </div>
+                        <div class="info-group">
+                            <label><i class="fas fa-stream"></i> Field</label>
+                            <span class="value">${set.Field}</span>
+                        </div>
+                        <div class="info-group">
+                            <label><i class="fas fa-book-open"></i> Subject</label>
+                            <span class="value">${set.Subject}</span>
+                        </div>
+                        <div class="info-group">
+                            <label><i class="fas fa-layer-group"></i> Copies</label>
+                            <span class="value">${set.NumCopies}</span>
+                        </div>
+                        <div class="info-group">
+                            <label><i class="fas fa-calendar-alt"></i> Received</label>
+                            <span class="value">${set.AssignedAtPakistan}</span>
+                        </div>
+                        <div class="info-group">
+                            <label><i class="fas fa-calendar-check"></i> Returned</label>
+                            <span class="value">${set.ReturnedAtPakistan}</span>
+                        </div>
+                        ${testDateHtml}
+                    </div>
+
+                    <div class="card-actions">
+                        <span class="status-badge completed">Completed</span>
+                        ${viewPaperHtml}
+                    </div>
+                </div>
+            `;
+        }
+    });
+</script>

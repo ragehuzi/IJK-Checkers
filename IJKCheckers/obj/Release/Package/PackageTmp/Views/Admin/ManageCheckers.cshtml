@@ -1,0 +1,1155 @@
+﻿@{
+    ViewBag.Title = "Manage Checkers";
+}
+
+<style>
+    .mc-page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 8px;
+    }
+
+        .mc-page-header h2 {
+            font-size: 26px;
+            font-weight: 700;
+            color: #001A35;
+            margin: 0;
+        }
+
+    .mc-count-badge {
+        font-size: 13px;
+        color: #00b8d9;
+        font-weight: 600;
+    }
+
+    .mc-toast {
+        display: none;
+        position: fixed;
+        top: 85px;
+        right: 30px;
+        z-index: 3000;
+        padding: 14px 24px;
+        border-radius: 12px;
+        font-size: 14px;
+        font-weight: 600;
+        color: #fff;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+        animation: mcSlideIn 0.3s ease;
+    }
+
+        .mc-toast.success {
+            background: linear-gradient(135deg, #059669, #10b981);
+        }
+
+        .mc-toast.error {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+        }
+
+    @@keyframes mcSlideIn {
+        from {
+            opacity: 0;
+            transform: translateX(40px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    .mc-search-wrapper {
+        width: 100%;
+        margin: 20px 0 22px 0;
+        position: relative;
+    }
+
+        .mc-search-wrapper .search-icon {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            font-size: 15px;
+            pointer-events: none;
+            z-index: 2;
+            transition: color 0.3s ease;
+        }
+
+    .mc-search-input {
+        width: 100%;
+        padding: 14px 48px 14px 50px;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 12px;
+        font-size: 14px;
+        color: #1e293b;
+        background: #fff;
+        box-sizing: border-box;
+        transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+        box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+
+        .mc-search-input:focus {
+            outline: none;
+            border-color: #00b8d9;
+            box-shadow: 0 0 0 4px rgba(0,184,217,0.08), 0 4px 16px rgba(0,26,53,0.06);
+        }
+
+        .mc-search-input::placeholder {
+            color: #b0bec5;
+        }
+
+    .mc-search-wrapper .search-clear {
+        position: absolute;
+        right: 16px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: #f1f5f9;
+        border: none;
+        color: #94a3b8;
+        font-size: 13px;
+        cursor: pointer;
+        display: none;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s ease;
+        z-index: 2;
+    }
+
+        .mc-search-wrapper .search-clear:hover {
+            background: #fee2e2;
+            color: #ef4444;
+        }
+
+    .mc-list {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        min-height: 120px;
+    }
+
+    /* ==============================
+       CHECKER CARD
+    ============================== */
+    .mc-card {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 22px 24px;
+        transition: all 0.35s cubic-bezier(0.4,0,0.2,1);
+        position: relative;
+        opacity: 0;
+        animation: mcCardFadeIn 0.4s ease forwards;
+    }
+
+        .mc-card:hover {
+            border-color: transparent;
+            box-shadow: 0 6px 24px rgba(0,26,53,0.08);
+            transform: translateY(-2px);
+        }
+
+        .mc-card.menu-open {
+            z-index: 100;
+        }
+
+    .mc-card-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 14px;
+    }
+
+    .mc-card-left {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        flex: 1;
+        min-width: 0;
+    }
+
+    .mc-card-top-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .mc-card-name {
+        font-size: 17px;
+        font-weight: 700;
+        color: #0f172a;
+        letter-spacing: -0.2px;
+    }
+
+    .mc-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 11.5px;
+        font-weight: 600;
+        letter-spacing: 0.3px;
+    }
+
+        .mc-badge i {
+            font-size: 10px;
+        }
+
+    .mc-badge-editor {
+        background: #001A35;
+        color: #fff;
+    }
+
+    .mc-badge-viewer {
+        background: #f1f5f9;
+        color: #475569;
+        border: 1px solid #e2e8f0;
+    }
+
+    .mc-badge-active {
+        background: #059669;
+        color: #fff;
+    }
+
+    .mc-card-contact {
+        display: flex;
+        align-items: center;
+        gap: 28px;
+        flex-wrap: wrap;
+    }
+
+    .mc-card-detail {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13.5px;
+        color: #64748b;
+        font-weight: 500;
+    }
+
+        .mc-card-detail i {
+            color: #94a3b8;
+            font-size: 13px;
+            width: 16px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+    .mc-menu-container {
+        position: relative;
+        flex-shrink: 0;
+    }
+
+    .mc-menu-btn {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        cursor: pointer;
+        padding: 8px 12px;
+        color: #00b8d9;
+        font-size: 18px;
+        border-radius: 8px;
+        transition: all 0.2s ease;
+    }
+
+        .mc-menu-btn:hover {
+            background: #f1f5f9;
+            color: #0f172a;
+            border-color: #cbd5e1;
+        }
+
+    .mc-dropdown {
+        display: none;
+        position: absolute;
+        right: 0;
+        top: calc(100% + 6px);
+        background: #fff;
+        border-radius: 10px;
+        box-shadow: 0 8px 30px rgba(0,26,53,0.15), 0 2px 8px rgba(0,0,0,0.06);
+        min-width: 210px;
+        z-index: 10000;
+        overflow: hidden;
+        border: 1px solid #e2e8f0;
+    }
+
+        .mc-dropdown.show {
+            display: block;
+        }
+
+    .mc-dropdown-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 18px;
+        border: none;
+        background: transparent;
+        width: 100%;
+        text-align: left;
+        cursor: pointer;
+        font-size: 13.5px;
+        font-weight: 500;
+        transition: all 0.2s ease;
+    }
+
+        .mc-dropdown-item i {
+            width: 16px;
+            font-size: 13px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .mc-dropdown-item.promote {
+            color: #059669;
+        }
+
+            .mc-dropdown-item.promote:hover {
+                background: #f0fdf4;
+            }
+
+            .mc-dropdown-item.promote i {
+                color: #059669;
+            }
+
+        .mc-dropdown-item.demote {
+            color: #f59e0b;
+        }
+
+            .mc-dropdown-item.demote:hover {
+                background: #fffbeb;
+            }
+
+            .mc-dropdown-item.demote i {
+                color: #f59e0b;
+            }
+
+        .mc-dropdown-item.danger {
+            color: #ef4444;
+        }
+
+            .mc-dropdown-item.danger:hover {
+                background: #fef2f2;
+            }
+
+            .mc-dropdown-item.danger i {
+                color: #ef4444;
+            }
+
+    /* ==============================
+       STATS ROW INSIDE CARD
+    ============================== */
+    .mc-stats-row {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        padding-top: 14px;
+        border-top: 1px solid #f1f5f9;
+    }
+
+    .mc-stat-box {
+        background: #f8fafc;
+        border: 1px solid #f1f5f9;
+        border-radius: 10px;
+        padding: 12px 14px;
+        text-align: center;
+        transition: all 0.3s ease;
+    }
+
+        .mc-stat-box:hover {
+            background: #fff;
+            border-color: #e2e8f0;
+            box-shadow: 0 2px 8px rgba(0,26,53,0.04);
+            transform: translateY(-1px);
+        }
+
+    .mc-stat-value {
+        font-size: 22px;
+        font-weight: 800;
+        line-height: 1;
+        margin-bottom: 5px;
+        letter-spacing: -0.5px;
+    }
+
+    .mc-stat-label {
+        font-size: 10px;
+        font-weight: 600;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        line-height: 1.3;
+    }
+
+    .mc-stat-box.this-month .mc-stat-value {
+        color: #059669;
+    }
+
+    .mc-stat-box.prev-month .mc-stat-value {
+        color: #3b82f6;
+    }
+
+    .mc-stat-box.in-progress .mc-stat-value {
+        color: #f59e0b;
+    }
+
+    .mc-stat-box.overdue .mc-stat-value {
+        color: #ef4444;
+    }
+
+    .mc-stat-box.this-month:hover {
+        border-color: rgba(5,150,105,0.2);
+        background: #f0fdf4;
+    }
+
+    .mc-stat-box.prev-month:hover {
+        border-color: rgba(59,130,246,0.2);
+        background: #eff6ff;
+    }
+
+    .mc-stat-box.in-progress:hover {
+        border-color: rgba(245,158,11,0.2);
+        background: #fffbeb;
+    }
+
+    .mc-stat-box.overdue:hover {
+        border-color: rgba(239,68,68,0.2);
+        background: #fef2f2;
+    }
+
+    .mc-stat-box.overdue.has-overdue {
+        background: #fef2f2;
+        border-color: rgba(239,68,68,0.15);
+        animation: overdueGlow 2s ease-in-out infinite;
+    }
+
+    @@keyframes overdueGlow {
+        0%, 100% {
+            box-shadow: none;
+        }
+
+        50% {
+            box-shadow: 0 0 12px rgba(239,68,68,0.1);
+        }
+    }
+
+    /* ==============================
+       EMPTY STATE
+    ============================== */
+    .mc-empty {
+        text-align: center;
+        padding: 70px 20px;
+    }
+
+    .mc-empty-icon {
+        width: 72px;
+        height: 72px;
+        background: linear-gradient(135deg,#f1f5f9,#e2e8f0);
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 20px;
+    }
+
+        .mc-empty-icon i {
+            font-size: 28px;
+            color: #cbd5e1;
+        }
+
+    .mc-empty h4 {
+        font-size: 18px;
+        color: #475569;
+        margin: 0 0 8px 0;
+        font-weight: 700;
+    }
+
+    .mc-empty p {
+        font-size: 14px;
+        color: #94a3b8;
+        margin: 0;
+    }
+
+    /* ==============================
+       LOADING BOX
+    ============================== */
+    .mc-loading-wrapper {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 280px;
+        padding: 40px 20px;
+    }
+
+    .mc-loading-box {
+        background: #fff;
+        border-radius: 16px;
+        padding: 44px 52px;
+        text-align: center;
+        box-shadow: 0 8px 32px rgba(0,26,53,0.08), 0 2px 8px rgba(0,0,0,0.04);
+        border: 1px solid #f1f5f9;
+        min-width: 220px;
+        animation: loadBoxFadeIn 0.2s ease;
+    }
+
+        .mc-loading-box .loader-spinner {
+            width: 48px;
+            height: 48px;
+            position: relative;
+            margin: 0 auto 22px;
+        }
+
+        .mc-loading-box .spinner-ring {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            border: 3.5px solid #e2e8f0;
+            border-top-color: #00b8d9;
+            animation: loaderSpin 0.85s cubic-bezier(0.4,0,0.2,1) infinite;
+            position: absolute;
+            top: 0;
+            left: 0;
+            box-sizing: border-box;
+        }
+
+        .mc-loading-box .spinner-ring-inner {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 3.5px solid transparent;
+            border-bottom-color: #001A35;
+            animation: loaderSpin 1.2s cubic-bezier(0.4,0,0.2,1) infinite reverse;
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            box-sizing: border-box;
+        }
+
+        .mc-loading-box .spinner-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #00b8d9;
+            position: absolute;
+            top: 21px;
+            left: 21px;
+            animation: loaderPulse 0.85s ease-in-out infinite;
+        }
+
+        .mc-loading-box .loading-text {
+            color: #64748b;
+            font-size: 13.5px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+        }
+
+            .mc-loading-box .loading-text .bounce-dot {
+                width: 4px;
+                height: 4px;
+                border-radius: 50%;
+                background: #94a3b8;
+                display: inline-block;
+                animation: bounceDot 1.4s ease-in-out infinite;
+            }
+
+                .mc-loading-box .loading-text .bounce-dot:nth-child(2) {
+                    animation-delay: 0.16s;
+                }
+
+                .mc-loading-box .loading-text .bounce-dot:nth-child(3) {
+                    animation-delay: 0.32s;
+                }
+
+    @@keyframes loadBoxFadeIn {
+        from {
+            opacity: 0;
+            transform: scale(0.94);
+        }
+
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    @@keyframes loaderSpin {
+        0% {
+            transform: rotate(0deg);
+        }
+
+        100% {
+            transform: rotate(360deg);
+        }
+    }
+
+    @@keyframes loaderPulse {
+        0%, 100% {
+            transform: scale(1);
+            opacity: 1;
+        }
+
+        50% {
+            transform: scale(1.6);
+            opacity: 0.4;
+        }
+    }
+
+    @@keyframes bounceDot {
+        0%, 80%, 100% {
+            transform: translateY(0);
+        }
+
+        40% {
+            transform: translateY(-5px);
+        }
+    }
+
+    @@keyframes mcCardFadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(12px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* ==============================
+       DIALOG
+    ============================== */
+    .mc-dialog-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0,26,53,0.85);
+        z-index: 2000;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        backdrop-filter: blur(3px);
+    }
+
+    .mc-dialog {
+        background: #fff;
+        border-radius: 16px;
+        width: 100%;
+        max-width: 440px;
+        overflow: hidden;
+        box-shadow: 0 24px 64px rgba(0,26,53,0.4);
+        animation: mcDlgSlide 0.3s cubic-bezier(0.4,0,0.2,1);
+        margin: auto;
+    }
+
+        .mc-dialog .dlg-header {
+            padding: 22px 26px;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+            .mc-dialog .dlg-header i {
+                font-size: 20px;
+            }
+
+            .mc-dialog .dlg-header h3 {
+                margin: 0;
+                font-size: 17px;
+                font-weight: 700;
+            }
+
+            .mc-dialog .dlg-header.header-promote {
+                background: linear-gradient(135deg,#059669,#10b981);
+            }
+
+            .mc-dialog .dlg-header.header-demote {
+                background: linear-gradient(135deg,#f59e0b,#eab308);
+            }
+
+            .mc-dialog .dlg-header.header-danger {
+                background: linear-gradient(135deg,#ef4444,#dc2626);
+            }
+
+        .mc-dialog .dlg-body {
+            padding: 26px;
+            color: #475569;
+            font-size: 14.5px;
+            line-height: 1.65;
+        }
+
+            .mc-dialog .dlg-body p {
+                margin: 0;
+            }
+
+        .mc-dialog .checker-name-highlight {
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .mc-dialog .dlg-footer {
+            padding: 18px 26px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            border-top: 1px solid #f1f5f9;
+            background: #fafbfc;
+            border-radius: 0 0 16px 16px;
+        }
+
+        .mc-dialog .btn-dlg-cancel {
+            background: #f8f9fa;
+            color: #334155;
+            border: 1.5px solid #e2e8f0;
+            padding: 10px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+            .mc-dialog .btn-dlg-cancel:hover {
+                background: #f1f5f9;
+            }
+
+        .mc-dialog .btn-dlg-confirm {
+            color: #fff;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+            .mc-dialog .btn-dlg-confirm.btn-promote {
+                background: linear-gradient(135deg,#059669,#10b981);
+            }
+
+                .mc-dialog .btn-dlg-confirm.btn-promote:hover {
+                    background: linear-gradient(135deg,#047857,#059669);
+                    transform: translateY(-1px);
+                }
+
+            .mc-dialog .btn-dlg-confirm.btn-demote {
+                background: linear-gradient(135deg,#f59e0b,#eab308);
+            }
+
+                .mc-dialog .btn-dlg-confirm.btn-demote:hover {
+                    background: linear-gradient(135deg,#d97706,#ca8a04);
+                    transform: translateY(-1px);
+                }
+
+            .mc-dialog .btn-dlg-confirm.btn-danger {
+                background: linear-gradient(135deg,#ef4444,#dc2626);
+            }
+
+                .mc-dialog .btn-dlg-confirm.btn-danger:hover {
+                    background: linear-gradient(135deg,#dc2626,#b91c1c);
+                    transform: translateY(-1px);
+                }
+
+            .mc-dialog .btn-dlg-confirm:disabled {
+                opacity: 0.6;
+                cursor: not-allowed;
+                transform: none;
+            }
+
+    @@keyframes mcDlgSlide {
+        from {
+            opacity: 0;
+            transform: translateY(30px) scale(0.97);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+
+    /* ==============================
+   RESPONSIVE
+    ============================== */
+    @@media (max-width: 600px) {
+        .mc-card-top {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .mc-menu-container {
+            position: absolute;
+            top: 18px;
+            right: 18px;
+        }
+
+        .mc-card-top-row {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 8px;
+            padding-right: 48px;
+        }
+
+        .mc-card-contact {
+            gap: 12px;
+        }
+
+        .mc-stats-row {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+
+        .mc-stat-value {
+            font-size: 18px;
+        }
+
+        .mc-stat-label {
+            font-size: 9px;
+        }
+
+        .mc-stat-box {
+            padding: 10px 10px;
+        }
+
+        .mc-dialog {
+            max-width: 100%;
+        }
+
+            .mc-dialog .dlg-footer {
+                flex-direction: column;
+            }
+
+                .mc-dialog .dlg-footer .btn-dlg-cancel,
+                .mc-dialog .dlg-footer .btn-dlg-confirm {
+                    width: 100%;
+                    text-align: center;
+                }
+
+        .mc-loading-box {
+            padding: 36px 40px;
+        }
+    }
+
+    @@media (max-width: 400px) {
+        .mc-stats-row {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 6px;
+        }
+
+        .mc-stat-value {
+            font-size: 16px;
+        }
+
+        .mc-stat-label {
+            font-size: 8px;
+        }
+    }
+</style>
+
+<div class="mc-toast" id="mcToast"></div>
+
+<div class="mc-page-header">
+    <h2>Manage Checkers</h2>
+    <span class="mc-count-badge" id="mcCountBadge"></span>
+</div>
+
+<div class="mc-search-wrapper">
+    <i class="fas fa-search search-icon"></i>
+    <input type="text" class="mc-search-input" id="mcSearchInput" placeholder="Search by name, email or phone..." autocomplete="off" />
+    <button class="search-clear" id="mcSearchClear" title="Clear"><i class="fas fa-times"></i></button>
+</div>
+
+<div class="mc-list" id="mcList"></div>
+
+<div class="mc-dialog-overlay" id="mcDialogOverlay">
+    <div class="mc-dialog">
+        <div class="dlg-header" id="mcDlgHeader">
+            <i id="mcDlgIcon"></i>
+            <h3 id="mcDlgTitle"></h3>
+        </div>
+        <div class="dlg-body"><p id="mcDlgMessage"></p></div>
+        <div class="dlg-footer">
+            <button class="btn-dlg-cancel" onclick="closeMcDialog()">Cancel</button>
+            <button class="btn-dlg-confirm" id="mcDlgConfirmBtn">Confirm</button>
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    var checkersData = [];
+    var mcDialogCallback = null;
+    var searchTimer = null;
+    var mcLoaderShownAt = 0;
+    var MC_MIN_LOADER_MS = 400;
+    var currentMonthName = '';
+    var previousMonthName = '';
+
+    $(document).ready(function () {
+        showMcLoader();
+        loadCheckers();
+
+        $('#mcSearchInput').on('input', function () {
+            var val = $(this).val();
+            if (val.length > 0) { $('#mcSearchClear').css('display', 'flex'); } else { $('#mcSearchClear').hide(); }
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(function () { filterCheckers(val); }, 300);
+        });
+
+        $('#mcSearchClear').click(function () { $('#mcSearchInput').val('').focus(); $(this).hide(); displayCheckers(checkersData); });
+
+        $(document).click(function (e) {
+            if (!$(e.target).closest('.mc-menu-container').length) {
+                $('.mc-dropdown').removeClass('show');
+                $('.mc-card').removeClass('menu-open');
+            }
+        });
+
+        $('#mcDialogOverlay').click(function (e) { if (e.target === this) closeMcDialog(); });
+        $(document).keydown(function (e) { if (e.key === 'Escape') closeMcDialog(); });
+        $('#mcDlgConfirmBtn').click(function () { if (mcDialogCallback) mcDialogCallback(); });
+    });
+
+    function showMcLoader() {
+        mcLoaderShownAt = Date.now();
+        $('#mcList').html(
+            '<div class="mc-loading-wrapper">' +
+            '  <div class="mc-loading-box">' +
+            '    <div class="loader-spinner">' +
+            '      <div class="spinner-ring"></div>' +
+            '      <div class="spinner-ring-inner"></div>' +
+            '      <div class="spinner-dot"></div>' +
+            '    </div>' +
+            '    <div class="loading-text">' +
+            '      Loading<span class="bounce-dot"></span><span class="bounce-dot"></span><span class="bounce-dot"></span>' +
+            '    </div>' +
+            '  </div>' +
+            '</div>'
+        );
+    }
+
+    function dismissMcLoader(callback) {
+        var elapsed = Date.now() - mcLoaderShownAt;
+        var remaining = Math.max(0, MC_MIN_LOADER_MS - elapsed);
+        setTimeout(function () { callback(); }, remaining);
+    }
+
+    function loadCheckers() {
+        $.ajax({
+            url: '@Url.Action("GetApprovedCheckers", "Admin")',
+            type: 'POST',
+            success: function (response) {
+                dismissMcLoader(function () {
+                    if (response.success) {
+                        checkersData = response.data || [];
+                        currentMonthName = response.currentMonthName || 'This Month';
+                        previousMonthName = response.previousMonthName || 'Last Month';
+                        displayCheckers(checkersData);
+                        $('#mcCountBadge').text(response.totalCount + ' checker' + (response.totalCount !== 1 ? 's' : ''));
+                    } else {
+                        $('#mcList').empty();
+                        showMcToast(response.message || 'Failed to load', 'error');
+                    }
+                });
+            },
+            error: function () {
+                dismissMcLoader(function () {
+                    $('#mcList').empty();
+                    showMcToast('Network error.', 'error');
+                });
+            }
+        });
+    }
+
+    function displayCheckers(checkers) {
+        var list = $('#mcList');
+        list.empty();
+
+        if (!checkers || checkers.length === 0) {
+            list.html(
+                '<div class="mc-empty">' +
+                '<div class="mc-empty-icon"><i class="fas fa-users"></i></div>' +
+                '<h4>No Checkers Found</h4>' +
+                '<p>No approved checkers match your search.</p>' +
+                '</div>'
+            );
+            return;
+        }
+
+        $.each(checkers, function (i, c) {
+            var permBadge = '';
+            if (c.isEditor && c.isViewer) {
+                permBadge = '<span class="mc-badge mc-badge-editor"><i class="fas fa-pen"></i> View + Editor</span>';
+            } else if (c.isViewer) {
+                permBadge = '<span class="mc-badge mc-badge-viewer"><i class="fas fa-eye"></i> View Only</span>';
+            }
+
+            var statusBadge = '<span class="mc-badge mc-badge-active">Active</span>';
+
+            var dropdownItems = '';
+            if (c.isEditor && c.isViewer) {
+                dropdownItems =
+                    '<button class="mc-dropdown-item demote" onclick="confirmRemoveEditor(' + c.checkerID + ', \'' + escA(c.fullName) + '\')">' +
+                    '  <i class="fas fa-eye"></i> Remove from Editor' +
+                    '</button>' +
+                    '<button class="mc-dropdown-item danger" onclick="confirmRemoveFromBoth(' + c.checkerID + ', \'' + escA(c.fullName) + '\')">' +
+                    '  <i class="fas fa-times-circle"></i> Remove from Both' +
+                    '</button>';
+            } else if (c.isViewer) {
+                dropdownItems =
+                    '<button class="mc-dropdown-item promote" onclick="confirmMakeEditor(' + c.checkerID + ', \'' + escA(c.fullName) + '\')">' +
+                    '  <i class="fas fa-pen"></i> Allow for Editor' +
+                    '</button>' +
+                    '<button class="mc-dropdown-item danger" onclick="confirmRemoveFromViewer(' + c.checkerID + ', \'' + escA(c.fullName) + '\')">' +
+                    '  <i class="fas fa-times-circle"></i> Remove from Viewer' +
+                    '</button>';
+            }
+
+            var overdueClass = c.overdueSets > 0 ? ' has-overdue' : '';
+
+            var cardHtml =
+                '<div class="mc-card" id="mcCard_' + c.checkerID + '" style="animation-delay:' + (i * 0.04) + 's;">' +
+                '  <div class="mc-card-top">' +
+                '    <div class="mc-card-left">' +
+                '      <div class="mc-card-top-row">' +
+                '        <span class="mc-card-name">' + esc(c.fullName) + '</span>' +
+                permBadge + statusBadge +
+                '      </div>' +
+                '      <div class="mc-card-contact">' +
+                '        <span class="mc-card-detail"><i class="fas fa-envelope"></i> ' + esc(c.email) + '</span>' +
+                '        <span class="mc-card-detail"><i class="fas fa-phone"></i> ' + esc(c.mobileNumber) + '</span>' +
+                '      </div>' +
+                '    </div>' +
+                '    <div class="mc-menu-container">' +
+                '      <button class="mc-menu-btn" onclick="toggleMcMenu(event, ' + c.checkerID + ')"><i class="fas fa-ellipsis-v"></i></button>' +
+                '      <div class="mc-dropdown" id="mcMenu_' + c.checkerID + '">' + dropdownItems + '</div>' +
+                '    </div>' +
+                '  </div>' +
+                '  <div class="mc-stats-row">' +
+                '    <div class="mc-stat-box this-month">' +
+                '      <div class="mc-stat-value">' + c.setsThisMonth + '</div>' +
+                '      <div class="mc-stat-label"><i class="fas fa-calendar-check" style="font-size:9px;margin-right:3px;"></i>' + esc(currentMonthName) + '</div>' +
+                '    </div>' +
+                '    <div class="mc-stat-box prev-month">' +
+                '      <div class="mc-stat-value">' + c.setsPrevMonth + '</div>' +
+                '      <div class="mc-stat-label"><i class="fas fa-calendar-alt" style="font-size:9px;margin-right:3px;"></i>' + esc(previousMonthName) + '</div>' +
+                '    </div>' +
+                '    <div class="mc-stat-box in-progress">' +
+                '      <div class="mc-stat-value">' + c.inProgressSets + '</div>' +
+                '      <div class="mc-stat-label"><i class="fas fa-spinner" style="font-size:9px;margin-right:3px;"></i>In Progress</div>' +
+                '    </div>' +
+                '    <div class="mc-stat-box overdue' + overdueClass + '">' +
+                '      <div class="mc-stat-value">' + c.overdueSets + '</div>' +
+                '      <div class="mc-stat-label"><i class="fas fa-exclamation-triangle" style="font-size:9px;margin-right:3px;"></i>Overdue</div>' +
+                '    </div>' +
+                '  </div>' +
+                '</div>';
+            list.append(cardHtml);
+        });
+    }
+
+    function toggleMcMenu(event, id) {
+        event.stopPropagation();
+        var menu = $('#mcMenu_' + id);
+        $('.mc-dropdown').not(menu).removeClass('show');
+        $('.mc-card').not(menu.closest('.mc-card')).removeClass('menu-open');
+        menu.toggleClass('show');
+        var card = menu.closest('.mc-card');
+        if (menu.hasClass('show')) card.addClass('menu-open'); else card.removeClass('menu-open');
+    }
+
+    function closeMcMenus() { $('.mc-dropdown').removeClass('show'); $('.mc-card').removeClass('menu-open'); }
+
+    function filterCheckers(term) {
+        if (!term.trim()) { displayCheckers(checkersData); return; }
+        var t = term.toLowerCase();
+        var filtered = checkersData.filter(function (c) {
+            return (c.fullName && c.fullName.toLowerCase().indexOf(t) !== -1) ||
+                   (c.email && c.email.toLowerCase().indexOf(t) !== -1) ||
+                   (c.mobileNumber && c.mobileNumber.toLowerCase().indexOf(t) !== -1) ||
+                   (c.checkerName && c.checkerName.toLowerCase().indexOf(t) !== -1);
+        });
+        displayCheckers(filtered);
+    }
+
+    function confirmMakeEditor(id, name) {
+        closeMcMenus();
+        $('#mcDlgHeader').attr('class', 'dlg-header header-promote');
+        $('#mcDlgIcon').attr('class', 'fas fa-pen');
+        $('#mcDlgTitle').text('Grant Editor Access');
+        $('#mcDlgMessage').html('Grant Editor access to <span class="checker-name-highlight">' + esc(name) + '</span>? They will have View + Editor permissions.');
+        $('#mcDlgConfirmBtn').attr('class', 'btn-dlg-confirm btn-promote').text('Yes, Make Editor').prop('disabled', false);
+        mcDialogCallback = function () { performAction('@Url.Action("MakeEditor", "Admin")', id, 'Making Editor...'); };
+        openMcDialog();
+    }
+
+    function confirmRemoveEditor(id, name) {
+        closeMcMenus();
+        $('#mcDlgHeader').attr('class', 'dlg-header header-demote');
+        $('#mcDlgIcon').attr('class', 'fas fa-eye');
+        $('#mcDlgTitle').text('Remove Editor Access');
+        $('#mcDlgMessage').html('Remove Editor access from <span class="checker-name-highlight">' + esc(name) + '</span>? They will become Viewer only.');
+        $('#mcDlgConfirmBtn').attr('class', 'btn-dlg-confirm btn-demote').text('Yes, Remove Editor').prop('disabled', false);
+        mcDialogCallback = function () { performAction('@Url.Action("RemoveEditor", "Admin")', id, 'Removing...'); };
+        openMcDialog();
+    }
+
+    function confirmRemoveFromBoth(id, name) {
+        closeMcMenus();
+        $('#mcDlgHeader').attr('class', 'dlg-header header-danger');
+        $('#mcDlgIcon').attr('class', 'fas fa-exclamation-triangle');
+        $('#mcDlgTitle').text('Remove All Permissions');
+        $('#mcDlgMessage').html('Remove all permissions from <span class="checker-name-highlight">' + esc(name) + '</span>? They will be moved back to Pending Requests.');
+        $('#mcDlgConfirmBtn').attr('class', 'btn-dlg-confirm btn-danger').text('Yes, Remove Both').prop('disabled', false);
+        mcDialogCallback = function () { performAction('@Url.Action("RemoveFromBoth", "Admin")', id, 'Removing...'); };
+        openMcDialog();
+    }
+
+    function confirmRemoveFromViewer(id, name) {
+        closeMcMenus();
+        $('#mcDlgHeader').attr('class', 'dlg-header header-danger');
+        $('#mcDlgIcon').attr('class', 'fas fa-exclamation-triangle');
+        $('#mcDlgTitle').text('Remove Viewer Access');
+        $('#mcDlgMessage').html('Remove Viewer access from <span class="checker-name-highlight">' + esc(name) + '</span>? They will be moved back to Pending Requests.');
+        $('#mcDlgConfirmBtn').attr('class', 'btn-dlg-confirm btn-danger').text('Yes, Remove Viewer').prop('disabled', false);
+        mcDialogCallback = function () { performAction('@Url.Action("RemoveFromViewer", "Admin")', id, 'Removing...'); };
+        openMcDialog();
+    }
+
+    function performAction(url, checkerID, loadingText) {
+        $('#mcDlgConfirmBtn').prop('disabled', true).text(loadingText);
+        $.ajax({
+            url: url,
+            type: 'POST',
+            data: { checkerID: checkerID },
+            success: function (r) {
+                if (r.success) { showMcToast(r.message, 'success'); showMcLoader(); loadCheckers(); }
+                else { showMcToast(r.message || 'Action failed', 'error'); }
+                closeMcDialog();
+            },
+            error: function () { showMcToast('Network error.', 'error'); closeMcDialog(); }
+        });
+    }
+
+    function openMcDialog() { document.getElementById('mcDialogOverlay').style.display = 'flex'; document.body.style.overflow = 'hidden'; }
+    function closeMcDialog() { document.getElementById('mcDialogOverlay').style.display = 'none'; document.body.style.overflow = 'auto'; mcDialogCallback = null; }
+
+    function esc(t) { if (!t) return ''; var d = document.createElement('div'); d.appendChild(document.createTextNode(t)); return d.innerHTML; }
+    function escA(t) { if (!t) return ''; return t.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+    function showMcToast(msg, type) {
+        var t = $('#mcToast');
+        t.removeClass('success error').addClass(type).text(msg).fadeIn(300);
+        setTimeout(function () { t.fadeOut(300); }, 3000);
+    }
+</script>

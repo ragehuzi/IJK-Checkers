@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+ <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <!-- Diagram content (shape and connector positions) -->
+    <edmx:Diagrams>
+      <Diagram DiagramId="664cade652fc4610ad77b5695b8f9818" Name="Diagram1" ZoomLevel="74">
+        <EntityTypeShape EntityType="IJKCheckersModel.AdminMessage" Width="1.5" PointX="3" PointY="4.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="IJKCheckersModel.Admin" Width="1.5" PointX="8.375" PointY="5.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="IJKCheckersModel.CheckerFeedbackRequest" Width="1.5" PointX="3" PointY="7.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="IJKCheckersModel.Checker" Width="1.5" PointX="0.75" PointY="8.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="IJKCheckersModel.Note" Width="1.5" PointX="5.875" PointY="5.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="IJKCheckersModel.Notification" Width="1.5" PointX="3.375" PointY="13.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="IJKCheckersModel.Permission" Width="1.5" PointX="0.75" PointY="13.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="IJKCheckersModel.SetAssignment" Width="1.5" PointX="5.875" PointY="8.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="IJKCheckersModel.Set" Width="1.5" PointX="8.375" PointY="8.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="IJKCheckersModel.sysdiagram" Width="1.5" PointX="0.5" PointY="0.75" IsExpanded="true" />
+        <AssociationConnector Association="IJKCheckersModel.FK_AdminMessages_Checker" ManuallyRouted="false" />
+        <AssociationConnector Association="IJKCheckersModel.FK_Feedback_Checker" ManuallyRouted="false" />
+        <AssociationConnector Association="IJKCheckersModel.FK_Assignments_Checker" ManuallyRouted="false" />
+        <AssociationConnector Association="IJKCheckersModel.FK_Notifications_Checker" ManuallyRouted="false" ></AssociationConnector>
+        <AssociationConnector Association="IJKCheckersModel.FK_Permissions_Checker" ManuallyRouted="false" />
+        <AssociationConnector Association="IJKCheckersModel.FK_Assignments_Set" ManuallyRouted="false" />
+        <EntityTypeShape EntityType="IJKCheckersModel.LoginDetail" Width="1.5" PointX="3" PointY="16.375" />
+        <AssociationConnector Association="IJKCheckersModel.FK_LoginDetails_Checker" />
+      </Diagram>
+    </edmx:Diagrams>
+  </edmx:Designer>
+</edmx:Edmx>

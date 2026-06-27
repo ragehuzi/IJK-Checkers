@@ -1,0 +1,888 @@
+﻿@{
+    ViewBag.Title = "Set History";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+
+<style>
+    .set-history-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 30px 20px;
+    }
+
+    .page-header {
+        margin-bottom: 40px;
+    }
+
+        .page-header h1 {
+            font-size: 32px;
+            font-weight: 700;
+            color: #001A35;
+            margin: 0 0 10px 0;
+        }
+
+        .page-header p {
+            font-size: 16px;
+            color: #666;
+            margin: 0;
+        }
+
+    .stats-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin-bottom: 40px;
+    }
+
+    .stat-card {
+        background: linear-gradient(135deg, #001A35 0%, #002347 100%);
+        border-radius: 12px;
+        padding: 25px;
+        color: white;
+        box-shadow: 0 4px 15px rgba(0,26,53,0.1);
+        transition: all 0.3s ease;
+    }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,26,53,0.15);
+        }
+
+        .stat-card .stat-label {
+            font-size: 14px;
+            color: rgba(255,255,255,0.8);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .stat-card .stat-value {
+            font-size: 36px;
+            font-weight: 700;
+            color: #00d4ff;
+        }
+
+        .stat-card.completed {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+        }
+
+            .stat-card.completed .stat-value {
+                color: white;
+            }
+
+        .stat-card.in-progress {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+        }
+
+            .stat-card.in-progress .stat-value {
+                color: white;
+            }
+
+        .stat-card.overdue {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+        }
+
+            .stat-card.overdue .stat-value {
+                color: white;
+            }
+
+    .filters-section {
+        background: white;
+        border-radius: 12px;
+        padding: 25px;
+        margin-bottom: 30px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .search-bar {
+        margin-bottom: 20px;
+    }
+
+        .search-bar input {
+            width: 100%;
+            padding: 12px 20px 12px 45px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            background: white url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="%23666" viewBox="0 0 16 16"><path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"/></svg>') no-repeat 15px center;
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+        }
+
+            .search-bar input:focus {
+                outline: none;
+                border-color: #00d4ff;
+                box-shadow: 0 0 0 3px rgba(0,212,255,0.1);
+            }
+
+    .filters-row {
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+
+    .filter-group {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .status-filters {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .status-btn {
+        padding: 8px 20px;
+        border: 2px solid #ddd;
+        background: white;
+        color: #666;
+        border-radius: 20px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+
+        .status-btn:hover {
+            border-color: #00d4ff;
+            color: #00d4ff;
+        }
+
+        .status-btn.active {
+            background: #001A35;
+            border-color: #001A35;
+            color: white;
+        }
+
+    .select-filter {
+        padding: 8px 15px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        font-size: 14px;
+        background: white;
+        cursor: pointer;
+        min-width: 150px;
+        transition: all 0.3s ease;
+    }
+
+        .select-filter:focus {
+            outline: none;
+            border-color: #00d4ff;
+        }
+
+    .results-container {
+        display: grid;
+        gap: 20px;
+        margin-bottom: 30px;
+        min-height: 200px;
+    }
+
+    .set-history-card {
+        background: white;
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        transition: all 0.3s ease;
+        border-left: 5px solid #00d4ff;
+        animation: slideInUp 0.4s ease;
+    }
+
+        .set-history-card:hover {
+            box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+        }
+
+        .set-history-card.completed {
+            border-left-color: #2ecc71;
+        }
+
+        .set-history-card.in-progress {
+            border-left-color: #3498db;
+        }
+
+        .set-history-card.overdue {
+            border-left-color: #e74c3c;
+        }
+
+    .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 14px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+        .card-header .set-id {
+            font-size: 16px;
+            font-weight: 700;
+            color: #001A35;
+        }
+
+        .card-header .status-badge {
+            display: inline-block;
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+            .card-header .status-badge.completed {
+                background: #d4edda;
+                color: #155724;
+            }
+
+            .card-header .status-badge.in-progress {
+                background: #cfe2ff;
+                color: #084298;
+            }
+
+            .card-header .status-badge.overdue {
+                background: #f8d7da;
+                color: #842029;
+            }
+
+    .card-content {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+        margin-bottom: 12px;
+    }
+
+    .info-item {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding: 5px 7px;
+        background: #f8f9fa;
+        border-radius: 6px;
+        min-width: 0;
+    }
+
+        .info-item i {
+            color: #00d4ff;
+            font-size: 10px;
+            flex-shrink: 0;
+        }
+
+        .info-item .info-label {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 9px;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .info-item .info-value {
+            font-size: 11px;
+            color: #001A35;
+            font-weight: 600;
+            word-break: break-word;
+            line-height: 1.3;
+        }
+
+        .info-item .info-text {
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+        }
+
+    .card-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 12px;
+        border-top: 1px solid #f0f0f0;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .view-paper-btn {
+        background: linear-gradient(135deg, #00d4ff, #00b8e6);
+        color: white;
+        border: none;
+        padding: 7px 18px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 12px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        text-decoration: none;
+    }
+
+        .view-paper-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,212,255,0.3);
+            text-decoration: none;
+            color: white;
+        }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+        .empty-state i {
+            font-size: 48px;
+            color: #ccc;
+            margin-bottom: 15px;
+        }
+
+        .empty-state h3 {
+            font-size: 20px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .empty-state p {
+            font-size: 14px;
+            color: #999;
+        }
+
+    .load-more-container {
+        text-align: center;
+        margin-top: 30px;
+        margin-bottom: 30px;
+    }
+
+    .btn-load-more {
+        background: linear-gradient(135deg, #001A35, #002347);
+        color: white;
+        padding: 12px 40px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .btn-load-more:hover:not(:disabled) {
+            background: linear-gradient(135deg, #000d1c, #001A35);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,26,53,0.3);
+        }
+
+        .btn-load-more:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-load-more .spinner {
+            display: none;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #fff;
+            border-top: 2px solid transparent;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        .btn-load-more.loading .spinner {
+            display: inline-block;
+        }
+
+        .btn-load-more.loading .icon {
+            display: none;
+        }
+
+    body.loading-active::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0,26,53,0.6);
+        z-index: 9998;
+        backdrop-filter: blur(2px);
+    }
+
+    #loadingOverlay {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%,-50%);
+        z-index: 9999;
+        pointer-events: auto;
+    }
+
+        #loadingOverlay.hidden {
+            display: none !important;
+            pointer-events: none;
+        }
+
+        #loadingOverlay.show {
+            display: block !important;
+            animation: popIn 0.3s cubic-bezier(0.34,1.56,0.64,1);
+        }
+
+    .loading-box {
+        background: white;
+        border-radius: 12px;
+        padding: 40px;
+        text-align: center;
+        box-shadow: 0 15px 40px rgba(0,26,53,0.4);
+        min-width: 200px;
+    }
+
+        .loading-box .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(0,212,255,0.2);
+            border-top: 4px solid #00d4ff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        .loading-box .loading-text {
+            color: #333;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+    @@keyframes spin {
+        0% {
+            transform: rotate(0deg);
+        }
+
+        100% {
+            transform: rotate(360deg);
+        }
+    }
+
+    @@keyframes slideInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @@keyframes popIn {
+        from {
+            opacity: 0;
+            transform: translate(-50%,-50%) scale(0.9);
+        }
+
+        to {
+            opacity: 1;
+            transform: translate(-50%,-50%) scale(1);
+        }
+    }
+
+    @@media (max-width: 480px) {
+        .set-history-container {
+            padding: 15px 10px;
+        }
+
+        .page-header h1 {
+            font-size: 22px;
+        }
+
+        .stats-container {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .stat-card {
+            padding: 15px;
+        }
+
+            .stat-card .stat-value {
+                font-size: 28px;
+            }
+
+            .stat-card .stat-label {
+                font-size: 12px;
+            }
+
+        .set-history-card {
+            padding: 14px;
+        }
+
+        .card-content {
+            grid-template-columns: repeat(3, 1fr);
+            gap: 5px;
+        }
+
+        .info-item {
+            padding: 4px 5px;
+        }
+
+            .info-item .info-label {
+                font-size: 8px;
+            }
+
+            .info-item .info-value {
+                font-size: 10px;
+            }
+
+            .info-item i {
+                font-size: 9px;
+            }
+
+        .filters-row {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .status-filters {
+            width: 100%;
+        }
+
+        .status-btn {
+            padding: 6px 14px;
+            font-size: 12px;
+        }
+
+        .select-filter {
+            width: 100%;
+            min-width: auto;
+        }
+
+        .card-footer {
+            flex-direction: column;
+            gap: 10px;
+            align-items: stretch;
+        }
+
+        .view-paper-btn {
+            justify-content: center;
+        }
+
+        .loading-box {
+            padding: 30px 20px;
+            min-width: auto;
+            margin: 15px;
+        }
+
+            .loading-box .spinner {
+                width: 40px;
+                height: 40px;
+            }
+    }
+
+    @@media (max-width: 360px) {
+        .card-content {
+            grid-template-columns: repeat(3, 1fr);
+            gap: 4px;
+        }
+
+        .info-item .info-label {
+            font-size: 7.5px;
+        }
+
+        .info-item .info-value {
+            font-size: 9.5px;
+        }
+
+        .stats-container {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @@media (min-width: 481px) and (max-width: 1024px) {
+        .stats-container {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .card-content {
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+        }
+
+        .filters-row {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .select-filter {
+            width: 100%;
+            min-width: auto;
+        }
+
+        .filter-group {
+            width: 100%;
+        }
+
+            .filter-group[style*="margin-left: auto"] {
+                margin-left: 0 !important;
+            }
+    }
+
+    @@media (min-width: 1025px) {
+        .card-content {
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .info-item {
+            padding: 7px 8px;
+        }
+
+            .info-item .info-label {
+                font-size: 10px;
+            }
+
+            .info-item .info-value {
+                font-size: 12px;
+            }
+
+            .info-item i {
+                font-size: 11px;
+            }
+    }
+</style>
+
+<div class="loading-overlay hidden" id="loadingOverlay">
+    <div class="loading-box">
+        <div class="spinner"></div>
+        <div class="loading-text">Loading set history...</div>
+    </div>
+</div>
+
+<div class="set-history-container">
+    <div class="page-header">
+        <h1>Set History</h1>
+        <p>View complete history of all assigned sets</p>
+    </div>
+
+    <div class="stats-container">
+        <div class="stat-card"><div class="stat-label">Total Sets</div><div class="stat-value">@ViewBag.TotalSetsCount</div></div>
+        <div class="stat-card"><div class="stat-label">Assigned</div><div class="stat-value">@ViewBag.AssignedSetsCount</div></div>
+        <div class="stat-card"><div class="stat-label">Unassigned</div><div class="stat-value">@ViewBag.UnassignedSetsCount</div></div>
+        <div class="stat-card completed"><div class="stat-label">Completed</div><div class="stat-value">@ViewBag.CompletedCount</div></div>
+        <div class="stat-card in-progress"><div class="stat-label">In Progress</div><div class="stat-value">@ViewBag.InProgressCount</div></div>
+        <div class="stat-card overdue"><div class="stat-label">Overdue</div><div class="stat-value">@ViewBag.OverdueCount</div></div>
+    </div>
+
+    <div class="filters-section">
+        <div class="search-bar">
+            <input type="text" id="searchInput" placeholder="Search by Set ID or Checker...">
+        </div>
+        <div class="filters-row">
+            <div class="filter-group">
+                <span style="color: #666; font-weight: 500; font-size: 14px;">Status</span>
+                <div class="status-filters">
+                    <button class="status-btn active" data-status="All">All</button>
+                    <button class="status-btn" data-status="Completed">Completed</button>
+                    <button class="status-btn" data-status="In Progress">In Progress</button>
+                    <button class="status-btn" data-status="Overdue">Overdue</button>
+                </div>
+            </div>
+            <div class="filter-group" style="margin-left: auto;">
+                <span style="color: #666; font-weight: 500; font-size: 14px;">Month</span>
+                <select class="select-filter" id="monthFilter">
+                    @for (int i = 1; i <= 12; i++)
+                    {
+                        <option value="@i" @(i == ViewBag.CurrentMonth ? "selected" : "")>@System.Globalization.DateTimeFormatInfo.CurrentInfo.GetMonthName(i)</option>
+                    }
+                </select>
+                <span style="color: #666; font-weight: 500; font-size: 14px;">Year</span>
+                <select class="select-filter" id="yearFilter">
+                    @for (int y = DateTime.Now.Year - 5; y <= DateTime.Now.Year; y++)
+                    {
+                        <option value="@y" @(y == ViewBag.CurrentYear ? "selected" : "")>@y</option>
+                    }
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div class="results-container" id="resultsContainer"></div>
+
+    <div class="load-more-container" id="loadMoreContainer" style="display: none;">
+        <button class="btn-load-more" id="loadMoreBtn" type="button">
+            <span class="spinner"></span>
+            <i class="fas fa-chevron-down icon"></i>
+            Load More
+        </button>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    var $j = jQuery.noConflict();
+
+    let currentStatus = 'All';
+    let currentMonth = @ViewBag.CurrentMonth;
+    let currentYear = @ViewBag.CurrentYear;
+    let currentSkip = 0;
+    let allResults = [];
+    let filteredResults = [];
+    let isLoadingData = false;
+    let minimumLoadTime = 400;
+
+    $j(document).ready(function () {
+        loadSetHistory();
+
+        $j('.status-btn').on('click', function (e) {
+            e.preventDefault();
+            if (isLoadingData) return;
+            $j('.status-btn').removeClass('active');
+            $j(this).addClass('active');
+            currentStatus = $j(this).data('status');
+            currentSkip = 0; allResults = []; filteredResults = [];
+            $j('#searchInput').val('');
+            loadSetHistory();
+        });
+
+        $j('#monthFilter, #yearFilter').on('change', function () {
+            if (isLoadingData) return;
+            currentMonth = parseInt($j('#monthFilter').val());
+            currentYear = parseInt($j('#yearFilter').val());
+            currentSkip = 0; allResults = []; filteredResults = [];
+            $j('#searchInput').val('');
+            loadSetHistory();
+        });
+
+        let searchTimeout;
+        $j('#searchInput').on('keyup', function () {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(function () { filterResults($j('#searchInput').val()); }, 300);
+        });
+
+        $j(document).on('click', '#loadMoreBtn', function (e) {
+            e.preventDefault();
+            if (isLoadingData) return;
+            loadMoreResults();
+        });
+    });
+
+    function showLoading() { isLoadingData = true; $j('body').addClass('loading-active'); $j('#loadingOverlay').removeClass('hidden').addClass('show'); }
+    function hideLoading() { isLoadingData = false; $j('body').removeClass('loading-active'); $j('#loadingOverlay').removeClass('show').addClass('hidden'); }
+
+    function delayedHideLoading(startTime) {
+        const elapsed = Date.now() - startTime;
+        const remaining = minimumLoadTime - elapsed;
+        if (remaining > 0) { setTimeout(function () { hideLoading(); }, remaining); } else { hideLoading(); }
+    }
+
+    function loadSetHistory() {
+        const startTime = Date.now();
+        showLoading();
+        $j.ajax({
+            url: '@Url.Action("GetSetHistory", "Admin")',
+            type: 'POST',
+            dataType: 'json',
+            data: { month: currentMonth, year: currentYear, status: currentStatus, pageSize: 10 },
+            success: function (response) {
+                if (response.success) {
+                    allResults = response.data || []; filteredResults = allResults;
+                    displayResults(filteredResults);
+                    if (response.hasMore) { $j('#loadMoreContainer').show(); currentSkip = 10; } else { $j('#loadMoreContainer').hide(); }
+                } else {
+                    $j('#resultsContainer').html('<div class="empty-state"><i class="fas fa-exclamation-circle"></i><h3>Error</h3><p>' + (response.message || 'Failed to load data') + '</p></div>');
+                }
+            },
+            error: function () { $j('#resultsContainer').html('<div class="empty-state"><i class="fas fa-exclamation-circle"></i><h3>Error</h3><p>Failed to load set history</p></div>'); },
+            complete: function () { delayedHideLoading(startTime); }
+        });
+    }
+
+    function loadMoreResults() {
+        const startTime = Date.now();
+        const btn = $j('#loadMoreBtn');
+        btn.addClass('loading').prop('disabled', true);
+        showLoading();
+        $j.ajax({
+            url: '@Url.Action("GetSetHistoryPaginated", "Admin")',
+            type: 'POST',
+            dataType: 'json',
+            data: { month: currentMonth, year: currentYear, status: currentStatus, skip: currentSkip, pageSize: 10 },
+            success: function (response) {
+                if (response.success) {
+                    allResults = allResults.concat(response.data || []); filteredResults = allResults;
+                    displayResults(filteredResults);
+                    currentSkip = response.loadedCount;
+                    if (!response.hasMore) { $j('#loadMoreContainer').hide(); }
+                }
+            },
+            error: function (xhr, status, error) { console.error('AJAX Error:', error); },
+            complete: function () { delayedHideLoading(startTime); btn.removeClass('loading').prop('disabled', false); }
+        });
+    }
+
+    function displayResults(results) {
+        const resultsContainer = $j('#resultsContainer');
+        if (!results || results.length === 0) { resultsContainer.html('<div class="empty-state"><i class="fas fa-inbox"></i><h3>No Results</h3><p>No set assignments found for the selected filters</p></div>'); return; }
+        let html = '';
+        results.forEach(function (item) {
+            const statusClass = item.status.toLowerCase().replace(' ', '-');
+            const viewPaperBtn = item.imageLink ? '<a href="' + item.imageLink + '" target="_blank" class="view-paper-btn"><i class="fas fa-external-link-alt"></i> View Test Paper</a>' : '';
+
+            // Dynamic label: "Completed" for completed sets, "Due Date" for others
+            let dateLabel = 'Completed';
+            let dateIcon = 'fa-calendar-check';
+            if (item.status === 'INPROGRESS') {
+                dateLabel = 'Due Date';
+                dateIcon = 'fa-calendar-clock';
+            } else if (item.status === 'OVERDUE') {
+                dateLabel = 'Was Due';
+                dateIcon = 'fa-calendar-xmark';
+            }
+
+            html += '<div class="set-history-card ' + statusClass + '">' +
+                '<div class="card-header"><div class="set-id">' + escapeHtml(item.setIDFormatted) + '</div><span class="status-badge ' + statusClass + '">' + escapeHtml(item.status) + (item.isOverdue ? ' - LATE' : '') + '</span></div>' +
+                '<div class="card-content">' +
+                '<div class="info-item"><div class="info-text"><span class="info-label"><i class="fas fa-user"></i> Checker</span><span class="info-value">' + escapeHtml(item.checkerName) + '</span></div></div>' +
+                '<div class="info-item"><div class="info-text"><span class="info-label"><i class="fas fa-graduation-cap"></i> Class</span><span class="info-value">' + escapeHtml(item.className) + '</span></div></div>' +
+                '<div class="info-item"><div class="info-text"><span class="info-label"><i class="fas fa-bookmark"></i> Section</span><span class="info-value">' + escapeHtml(item.setSectionName) + '</span></div></div>' +
+                '<div class="info-item"><div class="info-text"><span class="info-label"><i class="fas fa-users"></i> Gender</span><span class="info-value">' + escapeHtml(item.gender) + '</span></div></div>' +
+                '<div class="info-item"><div class="info-text"><span class="info-label"><i class="fas fa-stream"></i> Field</span><span class="info-value">' + escapeHtml(item.field) + '</span></div></div>' +
+                '<div class="info-item"><div class="info-text"><span class="info-label"><i class="fas fa-book-open"></i> Subject</span><span class="info-value">' + escapeHtml(item.subject) + '</span></div></div>' +
+                '<div class="info-item"><div class="info-text"><span class="info-label"><i class="fas fa-calendar-alt"></i> Assigned</span><span class="info-value">' + escapeHtml(item.assignedAtPakistan) + '</span></div></div>' +
+                '<div class="info-item"><div class="info-text"><span class="info-label"><i class="fas ' + dateIcon + '"></i> ' + dateLabel + '</span><span class="info-value">' + escapeHtml(item.completedAtPakistan) + '</span></div></div>' +
+                '<div class="info-item"><div class="info-text"><span class="info-label"><i class="fas fa-layer-group"></i> Copies</span><span class="info-value">' + escapeHtml(item.numCopies.toString()) + '</span></div></div>' +
+                '</div>' +
+                '<div class="card-footer"><span style="color: #999; font-size: 12px;"><i class="far fa-clock"></i> Record ID: ' + escapeHtml(item.assignmentID.toString()) + '</span>' + viewPaperBtn + '</div>' +
+                '</div>';
+        });
+        resultsContainer.html(html);
+    }
+
+    function filterResults(searchTerm) {
+        if (!searchTerm || !searchTerm.trim()) { filteredResults = allResults; displayResults(filteredResults); return; }
+        const term = searchTerm.toLowerCase();
+        filteredResults = allResults.filter(item => {
+            return (item.setIDFormatted && item.setIDFormatted.toLowerCase().includes(term)) ||
+                   (item.checkerName && item.checkerName.toLowerCase().includes(term)) ||
+                   (item.subject && item.subject.toLowerCase().includes(term)) ||
+                   (item.className && item.className.toLowerCase().includes(term)) ||
+                   (item.setSectionName && item.setSectionName.toLowerCase().includes(term)) ||
+                   (item.field && item.field.toLowerCase().includes(term));
+        });
+        displayResults(filteredResults);
+    }
+
+    function escapeHtml(text) { if (!text) return ''; var div = document.createElement('div'); div.textContent = text; return div.innerHTML; }
+</script>

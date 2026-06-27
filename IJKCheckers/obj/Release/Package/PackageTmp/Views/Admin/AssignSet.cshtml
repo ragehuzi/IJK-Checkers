@@ -1,0 +1,1314 @@
+﻿@{
+    ViewBag.Title = "Assign Set";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+
+<style>
+    .assign-set-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 20px;
+        overflow-x: hidden;
+    }
+
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+    }
+
+    .page-title {
+        font-size: 28px;
+        font-weight: 600;
+        color: #001A35;
+        margin: 0;
+    }
+
+    .tabs-container {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 30px;
+        border-bottom: 2px solid #e0e0e0;
+    }
+
+    .tab-button {
+        padding: 12px 24px;
+        background: transparent;
+        border: none;
+        border-bottom: 3px solid transparent;
+        color: #666;
+        font-size: 16px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        position: relative;
+        bottom: -2px;
+    }
+
+        .tab-button:hover {
+            color: #001A35;
+        }
+
+        .tab-button.active {
+            color: #00d4ff;
+            border-bottom-color: #00d4ff;
+        }
+
+    .tab-badge {
+        background: #00d4ff;
+        color: white;
+        padding: 2px 8px;
+        border-radius: 12px;
+        font-size: 12px;
+        margin-left: 8px;
+        font-weight: 600;
+    }
+
+    .tab-button.active .tab-badge {
+        background: white;
+        color: #00d4ff;
+    }
+
+    .tab-content {
+        display: none;
+    }
+
+        .tab-content.active {
+            display: block;
+        }
+
+    .search-bar {
+        margin-bottom: 20px;
+    }
+
+    .search-input {
+        width: 100%;
+        padding: 12px 20px 12px 45px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        font-size: 14px;
+        background: white url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="%23666" viewBox="0 0 16 16"><path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"/></svg>') no-repeat 15px center;
+        box-sizing: border-box;
+    }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #00d4ff;
+        }
+
+    .sets-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+        gap: 20px;
+    }
+
+    .set-card {
+        background: white;
+        border-radius: 12px;
+        padding: 16px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        transition: all 0.3s ease;
+        position: relative;
+        border: 2px solid transparent;
+        z-index: 1;
+    }
+
+        .set-card:hover {
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+            transform: translateY(-2px);
+            z-index: 100;
+        }
+
+        .set-card.menu-open {
+            z-index: 100;
+        }
+
+        .set-card.overdue {
+            border-color: #ff4444;
+            background: #fff5f5;
+        }
+
+    .set-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 12px;
+        position: relative;
+        z-index: 10;
+        padding-right: 40px;
+    }
+
+    .set-class {
+        font-size: 16px;
+        font-weight: 600;
+        color: #001A35;
+    }
+
+    .menu-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        z-index: 100;
+    }
+
+    .menu-button {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        cursor: pointer;
+        padding: 6px 10px;
+        color: #666;
+        font-size: 18px;
+        border-radius: 8px;
+        transition: all 0.2s ease;
+    }
+
+        .menu-button:hover {
+            background: #f0f0f0;
+            color: #001A35;
+            border-color: #cbd5e1;
+        }
+
+    .dropdown-menu {
+        display: none;
+        position: absolute;
+        right: 0;
+        top: calc(100% + 6px);
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15), 0 2px 8px rgba(0, 0, 0, 0.06);
+        min-width: 170px;
+        z-index: 10000;
+        overflow: visible;
+        border: 1px solid #e2e8f0;
+    }
+
+        .dropdown-menu.show {
+            display: block;
+        }
+
+    .dropdown-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 11px 16px;
+        border: none;
+        background: transparent;
+        width: 100%;
+        text-align: left;
+        cursor: pointer;
+        color: #333;
+        font-size: 13.5px;
+        font-weight: 500;
+        transition: all 0.2s ease;
+    }
+
+        .dropdown-item:hover {
+            background: #f5f5f5;
+        }
+
+        .dropdown-item i {
+            width: 16px;
+            font-size: 13px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+    .set-info {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+        margin-bottom: 12px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .info-item {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        font-size: 11px;
+        color: #555;
+        padding: 5px 6px;
+        background: #f8f9fa;
+        border-radius: 5px;
+        min-width: 0;
+    }
+
+        .info-item i {
+            color: #00d4ff;
+            font-size: 10px;
+            flex-shrink: 0;
+        }
+
+        .info-item strong {
+            color: #666;
+            font-weight: 600;
+            font-size: 9px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .info-item span,
+        .info-item > *:last-child:not(strong):not(i) {
+            font-size: 11px;
+            font-weight: 600;
+            color: #001A35;
+            word-break: break-word;
+            line-height: 1.3;
+        }
+
+    .set-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px solid #eee;
+        flex-wrap: wrap;
+        gap: 8px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .set-date {
+        font-size: 11px;
+        color: #999;
+    }
+
+    .btn-assign,
+    .btn-mark-completed {
+        padding: 7px 16px;
+        background: linear-gradient(135deg, #001A35 0%, #002347 100%);
+        color: white;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+
+        .btn-assign:hover,
+        .btn-mark-completed:hover {
+            background: linear-gradient(135deg, #000d1c 0%, #001A35 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 26, 53, 0.3);
+        }
+
+    .btn-mark-completed {
+        background: linear-gradient(135deg, #00b894 0%, #00cec9 100%);
+    }
+
+        .btn-mark-completed:hover {
+            background: linear-gradient(135deg, #009975 0%, #00a8a3 100%);
+        }
+
+        .btn-mark-completed.overdue-btn {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+        }
+
+            .btn-mark-completed.overdue-btn:hover {
+                background: linear-gradient(135deg, #c82333 0%, #bd2130 100%);
+            }
+
+    .overdue-badge {
+        background: #ff4444;
+        color: white;
+        padding: 3px 10px;
+        border-radius: 12px;
+        font-size: 10px;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+
+    .assigned-info {
+        background: #f8f9fa;
+        padding: 10px 12px;
+        border-radius: 8px;
+        margin-bottom: 12px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .assigned-to {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+        color: #666;
+        margin-bottom: 4px;
+    }
+
+        .assigned-to i {
+            color: #00d4ff;
+            font-size: 12px;
+        }
+
+        .assigned-to strong {
+            color: #001A35;
+        }
+
+    .late-indicator {
+        color: #dc3545;
+        margin-left: 8px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+        .late-indicator i {
+            color: #dc3545;
+        }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #999;
+        grid-column: 1 / -1;
+    }
+
+        .empty-state i {
+            font-size: 64px;
+            color: #ddd;
+            margin-bottom: 20px;
+        }
+
+        .empty-state h3 {
+            font-size: 20px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            font-size: 14px;
+        }
+
+    .modal-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 26, 53, 0.85);
+        z-index: 999999;
+        align-items: center;
+        justify-content: center;
+        padding: 15px;
+    }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+    .modal-dialog {
+        background: white;
+        border-radius: 12px;
+        width: 92%;
+        max-width: 420px;
+        max-height: 75vh;
+        overflow-y: auto;
+        box-shadow: 0 15px 40px rgba(0, 26, 53, 0.4);
+        animation: slideUp 0.3s ease;
+        margin: 0;
+        position: relative;
+        z-index: 9999999;
+    }
+
+    .modal-header {
+        background: linear-gradient(135deg, #001A35 0%, #002347 100%);
+        color: white;
+        padding: 20px 25px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-top-left-radius: 12px;
+        border-top-right-radius: 12px;
+    }
+
+        .modal-header h3 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+    .close-button {
+        background: transparent;
+        border: none;
+        color: white;
+        font-size: 24px;
+        cursor: pointer;
+        padding: 0;
+        line-height: 1;
+        opacity: 0.8;
+        transition: opacity 0.2s;
+    }
+
+        .close-button:hover {
+            opacity: 1;
+        }
+
+    .modal-body {
+        padding: 25px;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-label {
+        display: block;
+        font-size: 14px;
+        font-weight: 500;
+        color: #333;
+        margin-bottom: 8px;
+    }
+
+    .form-control, .form-select {
+        width: 100%;
+        padding: 10px 15px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        font-size: 14px;
+        transition: border-color 0.3s;
+        box-sizing: border-box;
+        background-color: white;
+        font-family: inherit;
+    }
+
+        .form-control:focus, .form-select:focus {
+            outline: none;
+            border-color: #00d4ff;
+            box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.1);
+        }
+
+    .form-select {
+        appearance: none;
+        background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='%23333'><path d='M7 10l5 5 5-5z'/></svg>");
+        background-repeat: no-repeat;
+        background-position: right 10px center;
+        padding-right: 30px;
+    }
+
+    .modal-footer {
+        padding: 20px 25px;
+        border-top: 1px solid #eee;
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+    }
+
+    .btn-cancel {
+        background: #f8f9fa;
+        color: #001A35;
+        border: 1px solid #dee2e6;
+        padding: 10px 24px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 500;
+        transition: all 0.2s;
+    }
+
+        .btn-cancel:hover {
+            background: #e9ecef;
+        }
+
+    .btn-submit {
+        background: linear-gradient(135deg, #001A35 0%, #002347 100%);
+        color: white;
+        border: none;
+        padding: 10px 24px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 500;
+        transition: all 0.2s;
+    }
+
+        .btn-submit:hover {
+            background: linear-gradient(135deg, #000d1c 0%, #001A35 100%);
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+    .confirm-modal .modal-header {
+        background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+    }
+
+    .btn-confirm {
+        background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+        color: white;
+        border: none;
+        padding: 10px 24px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 500;
+    }
+
+        .btn-confirm:hover {
+            background: linear-gradient(135deg, #c82333 0%, #bd2130 100%);
+        }
+
+    .loading-spinner {
+        text-align: center;
+        padding: 40px;
+        grid-column: 1 / -1;
+    }
+
+        .loading-spinner i {
+            font-size: 40px;
+            color: #00d4ff;
+            animation: spin 1s linear infinite;
+        }
+
+    .custom-alert {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        min-width: 300px;
+        max-width: 400px;
+        padding: 16px 20px;
+        border-radius: 8px;
+        background: white;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        z-index: 99999999;
+        animation: slideInRight 0.3s ease;
+        border-left: 4px solid;
+    }
+
+        .custom-alert.success {
+            border-left-color: #00b894;
+        }
+
+        .custom-alert.error {
+            border-left-color: #dc3545;
+        }
+
+        .custom-alert i {
+            font-size: 20px;
+        }
+
+        .custom-alert.success i {
+            color: #00b894;
+        }
+
+        .custom-alert.error i {
+            color: #dc3545;
+        }
+
+        .custom-alert .alert-message {
+            flex: 1;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .custom-alert .alert-close {
+            background: transparent;
+            border: none;
+            color: #999;
+            cursor: pointer;
+            padding: 0;
+            font-size: 18px;
+            line-height: 1;
+        }
+
+            .custom-alert .alert-close:hover {
+                color: #333;
+            }
+
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+        }
+
+        to {
+            opacity: 1;
+        }
+    }
+
+    @@keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @@keyframes slideInRight {
+        from {
+            opacity: 0;
+            transform: translateX(30px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    @@keyframes spin {
+        0% {
+            transform: rotate(0deg);
+        }
+
+        100% {
+            transform: rotate(360deg);
+        }
+    }
+
+    @@media (max-width: 480px) {
+        .assign-set-container {
+            padding: 10px;
+        }
+
+        .page-title {
+            font-size: 22px;
+        }
+
+        .sets-grid {
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .set-info {
+            grid-template-columns: repeat(3, 1fr);
+            gap: 5px;
+        }
+
+        .info-item {
+            padding: 4px 5px;
+            font-size: 10px;
+        }
+
+            .info-item strong {
+                font-size: 8px;
+            }
+
+            .info-item i {
+                font-size: 9px;
+            }
+
+        .set-card {
+            padding: 12px;
+        }
+
+        .custom-alert {
+            min-width: auto;
+            width: 90%;
+            right: 5%;
+            left: 5%;
+        }
+
+        .dropdown-menu {
+            right: 0;
+            left: auto;
+            min-width: 150px;
+        }
+    }
+
+    @@media (max-width: 360px) {
+        .set-info {
+            grid-template-columns: repeat(3, 1fr);
+            gap: 4px;
+        }
+
+        .info-item {
+            font-size: 9px;
+            padding: 3px 4px;
+        }
+
+            .info-item strong {
+                font-size: 7.5px;
+            }
+    }
+
+    @@media (min-width: 481px) and (max-width: 1024px) {
+        .sets-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .set-info {
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+        }
+    }
+
+    @@media (min-width: 1025px) and (max-width: 1200px) {
+        .sets-grid {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .set-info {
+            grid-template-columns: repeat(3, 1fr);
+        }
+    }
+
+    @@media (min-width: 1201px) {
+        .sets-grid {
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        }
+
+        .set-info {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .info-item strong {
+            font-size: 10px;
+        }
+
+        .info-item {
+            font-size: 12px;
+        }
+    }
+</style>
+
+<div class="assign-set-container">
+    <div class="page-header">
+        <h1 class="page-title">Assign Set</h1>
+    </div>
+
+    <div class="tabs-container">
+        <button class="tab-button active" data-tab="unassigned">
+            Unassigned Sets <span class="tab-badge" id="unassigned-count">0</span>
+        </button>
+        <button class="tab-button" data-tab="assigned">
+            Assigned Sets <span class="tab-badge" id="assigned-count">0</span>
+        </button>
+    </div>
+
+    <div class="tab-content active" id="unassigned-tab">
+        <div class="search-bar">
+            <input type="text" class="search-input" id="search-unassigned" placeholder="Search by class, subject, or field...">
+        </div>
+        <div class="sets-grid" id="unassigned-sets-grid"></div>
+    </div>
+
+    <div class="tab-content" id="assigned-tab">
+        <div class="search-bar">
+            <input type="text" class="search-input" id="search-assigned" placeholder="Search by class, subject, or checker name...">
+        </div>
+        <div class="sets-grid" id="assigned-sets-grid"></div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="assign-modal">
+    <div class="modal-dialog">
+        <div class="modal-header">
+            <h3>Assign Set to Checker</h3>
+            <button class="close-button" onclick="closeAssignModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label class="form-label">Set Details</label>
+                <p id="assign-set-details" style="color: #666; font-size: 14px; background: #f8f9fa; padding: 10px; border-radius: 6px; margin: 0;"></p>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Select Checker</label>
+                <select class="form-select" id="select-checker" required>
+                    <option value="">Choose a checker</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Due Date</label>
+                <input type="date" class="form-control" id="return-date" required>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-cancel" onclick="closeAssignModal()">Cancel</button>
+            <button class="btn-submit" id="btnAssignSubmit">Assign</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="edit-modal">
+    <div class="modal-dialog">
+        <div class="modal-header">
+            <h3>Edit Set</h3>
+            <button class="close-button" onclick="closeEditModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="edit-set-id">
+            <div class="form-group">
+                <label class="form-label">Class</label>
+                <select class="form-select" id="edit-class" required>
+                    <option value="">Select class</option>
+                    <option value="IX">IX</option>
+                    <option value="X">X</option>
+                    <option value="XI">XI</option>
+                    <option value="XII">XII</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Gender</label>
+                <select class="form-select" id="edit-gender" required>
+                    <option value="">Select gender</option>
+                    <option value="Boys">Boys</option>
+                    <option value="Girls">Girls</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Section</label>
+                <select class="form-select" id="edit-section" required>
+                    <option value="">Select section</option>
+                    <option value="A">A</option>
+                    <option value="B">B</option>
+                    <option value="C">C</option>
+                    <option value="D">D</option>
+                    <option value="E">E</option>
+                    <option value="F">F</option>
+                    <option value="G">G</option>
+                    <option value="H">H</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Field</label>
+                <select class="form-select" id="edit-field" required>
+                    <option value="">Select field</option>
+                    <option value="Pre-Engineering">Pre-Engineering</option>
+                    <option value="Pre-Medical">Pre-Medical</option>
+                    <option value="Computer Science">Computer Science</option>
+                    <option value="General Science">General Science</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Subject</label>
+                <select class="form-select" id="edit-subject" required>
+                    <option value="">Select subject</option>
+                    <option value="Physics">Physics</option>
+                    <option value="Chemistry">Chemistry</option>
+                    <option value="Mathematics">Mathematics</option>
+                    <option value="Biology">Biology</option>
+                    <option value="English">English</option>
+                    <option value="Urdu">Urdu</option>
+                    <option value="Computer Science">Computer Science</option>
+                    <option value="Islamiat">Islamiat</option>
+                    <option value="Pak-Studies">Pak-Studies</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Test Date</label>
+                <input type="date" class="form-control" id="edit-test-date" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Total Copies</label>
+                <input type="number" class="form-control" id="edit-copies" placeholder="e.g., 50" min="1" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Image Link (Optional)</label>
+                <input type="url" class="form-control" id="edit-image-link" placeholder="Google Drive link">
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-cancel" onclick="closeEditModal()">Cancel</button>
+            <button class="btn-submit" id="btnEditSubmit">Save Changes</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="confirm-modal">
+    <div class="modal-dialog confirm-modal">
+        <div class="modal-header">
+            <h3><i class="fas fa-exclamation-triangle" style="margin-right: 8px;"></i>Confirm Action</h3>
+            <button class="close-button" onclick="closeConfirmModal()">&times;</button>
+        </div>
+        <div class="modal-body" id="confirm-message">
+            Are you sure you want to proceed?
+        </div>
+        <div class="modal-footer">
+            <button class="btn-cancel" onclick="closeConfirmModal()">Cancel</button>
+            <button class="btn-confirm" id="btnConfirmAction">Confirm</button>
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    let currentSetToAssign = null;
+    let unassignedSetsData = [];
+    let assignedSetsData = [];
+    let confirmCallback = null;
+
+    $(document).ready(function () {
+        loadUnassignedSets();
+        loadAssignedSets();
+        loadAvailableCheckers();
+
+        $('.tab-button').click(function () {
+            const tabName = $(this).data('tab');
+            $('.tab-button').removeClass('active');
+            $(this).addClass('active');
+            $('.tab-content').removeClass('active');
+            $(`#${tabName}-tab`).addClass('active');
+        });
+
+        $('#search-unassigned').on('input', function () { filterUnassignedSets($(this).val()); });
+        $('#search-assigned').on('input', function () { filterAssignedSets($(this).val()); });
+
+        $(document).click(function (e) {
+            if (!$(e.target).closest('.menu-container').length) {
+                $('.dropdown-menu').removeClass('show');
+                $('.set-card').removeClass('menu-open');
+            }
+        });
+
+        $('.modal-overlay').click(function (e) { if (e.target === this) $(this).removeClass('show'); });
+        $('#btnAssignSubmit').click(function () { submitAssignment(); });
+        $('#btnEditSubmit').click(function () { submitEdit(); });
+        $('#btnConfirmAction').click(function () { if (confirmCallback) { confirmCallback(); closeConfirmModal(); } });
+    });
+
+    function formatDateForDisplay(dateString) {
+        if (!dateString) return 'N/A';
+        try { const date = new Date(dateString); if (isNaN(date.getTime())) return 'N/A'; return date.toLocaleDateString(); } catch (e) { return 'N/A'; }
+    }
+
+    function formatDateForInput(dateString) {
+        if (!dateString) return '';
+        try { const date = new Date(dateString); if (isNaN(date.getTime())) return ''; return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`; } catch (e) { return ''; }
+    }
+
+    function isDateOverdue(dueDateString) {
+        if (!dueDateString) return false;
+        try { const dueDate = new Date(dueDateString); const today = new Date(); dueDate.setHours(0,0,0,0); today.setHours(0,0,0,0); return dueDate < today; } catch (e) { return false; }
+    }
+
+    function loadUnassignedSets() {
+        showLoading('#unassigned-sets-grid');
+        $.ajax({
+            url: '@Url.Action("GetUnassignedSets", "Admin")',
+            type: 'POST',
+            success: function (response) {
+                if (response.success) { unassignedSetsData = response.data || []; displayUnassignedSets(unassignedSetsData); $('#unassigned-count').text(unassignedSetsData.length); }
+                else { showError(response.message || 'Failed to load unassigned sets'); }
+            },
+            error: function (xhr, status, error) { showError('Failed to load unassigned sets: ' + error); }
+        });
+    }
+
+    function loadAssignedSets() {
+        showLoading('#assigned-sets-grid');
+        $.ajax({
+            url: '@Url.Action("GetAssignedSets", "Admin")',
+            type: 'POST',
+            success: function (response) {
+                if (response.success) { assignedSetsData = response.data || []; assignedSetsData.forEach(function (set) { set.isOverdue = isDateOverdue(set.returnedAtUtc); }); displayAssignedSets(assignedSetsData); $('#assigned-count').text(assignedSetsData.length); }
+                else { showError(response.message || 'Failed to load assigned sets'); }
+            },
+            error: function (xhr, status, error) { showError('Failed to load assigned sets: ' + error); }
+        });
+    }
+
+    function showLoading(selector) {
+        $(selector).html('<div class="loading-spinner"><i class="fas fa-circle-notch"></i><p style="margin-top: 15px; color: #666;">Loading sets...</p></div>');
+    }
+
+    function escapeHtml(text) {
+        if (!text) return '';
+        return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+    }
+
+    function displayUnassignedSets(sets) {
+        const grid = $('#unassigned-sets-grid');
+        grid.empty();
+        if (!sets || sets.length === 0) { grid.html('<div class="empty-state"><i class="fas fa-inbox"></i><h3>No Unassigned Sets</h3><p>All sets have been assigned to checkers</p></div>'); return; }
+        sets.forEach(set => {
+            const testDate = formatDateForDisplay(set.testDate);
+            const createdDate = formatDateForDisplay(set.createdAtUtc);
+            const formattedSetID = 'SET-' + String(set.setID).padStart(4, '0');
+            grid.append(`
+                <div class="set-card">
+                    <div class="set-card-header">
+                        <div class="set-class">${escapeHtml(set.className || 'N/A')}</div>
+                        <div class="menu-container">
+                            <button class="menu-button" onclick="toggleMenu(event, ${set.setID})"><i class="fas fa-ellipsis-v"></i></button>
+                            <div class="dropdown-menu" id="menu-${set.setID}">
+                                <button class="dropdown-item" onclick="openEditModal(${set.setID})"><i class="fas fa-edit"></i> Edit</button>
+                                <button class="dropdown-item" onclick="confirmDeleteSet(${set.setID})" style="color: #dc3545;"><i class="fas fa-trash" style="color: #dc3545;"></i> Delete</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="set-info">
+                        <div class="info-item"><strong><i class="fas fa-id-badge"></i> Set ID</strong><span>${formattedSetID}</span></div>
+                        <div class="info-item"><strong><i class="fas fa-graduation-cap"></i> Class</strong><span>${escapeHtml(set.className || 'N/A')}</span></div>
+                        <div class="info-item"><strong><i class="fas fa-users"></i> Gender</strong><span>${escapeHtml(set.gender || 'N/A')}</span></div>
+                        <div class="info-item"><strong><i class="fas fa-bookmark"></i> Section</strong><span>${escapeHtml(set.section || 'N/A')}</span></div>
+                        <div class="info-item"><strong><i class="fas fa-stream"></i> Field</strong><span>${escapeHtml(set.field || 'N/A')}</span></div>
+                        <div class="info-item"><strong><i class="fas fa-book-open"></i> Subject</strong><span>${escapeHtml(set.subject || 'N/A')}</span></div>
+                        <div class="info-item"><strong><i class="fas fa-calendar-check"></i> Test Date</strong><span>${testDate}</span></div>
+                        <div class="info-item"><strong><i class="fas fa-layer-group"></i> Copies</strong><span>${set.numCopies || 'N/A'}</span></div>
+                    </div>
+                    <div class="set-footer">
+                        <span class="set-date"><i class="far fa-clock"></i> Created: ${createdDate}</span>
+                        <button class="btn-assign" onclick="openAssignModal(${set.setID}, '${escapeHtml(set.className)}', '${escapeHtml(set.subject)}')"><i class="fas fa-user-plus"></i> Assign</button>
+                    </div>
+                </div>
+            `);
+        });
+    }
+
+    function displayAssignedSets(sets) {
+        const grid = $('#assigned-sets-grid');
+        grid.empty();
+        if (!sets || sets.length === 0) { grid.html('<div class="empty-state"><i class="fas fa-clipboard-check"></i><h3>No Assigned Sets</h3><p>No sets are currently in progress or overdue</p></div>'); return; }
+        sets.forEach(set => {
+            const testDate = formatDateForDisplay(set.testDate);
+            const returnDate = formatDateForDisplay(set.returnedAtUtc);
+            const assignedDate = formatDateForDisplay(set.assignedAtUtc);
+            const overdueClass = set.isOverdue ? 'overdue' : '';
+            const overdueBtnClass = set.isOverdue ? 'overdue-btn' : '';
+            const formattedSetID = 'SET-' + String(set.setID).padStart(4, '0');
+            grid.append(`
+                <div class="set-card ${overdueClass}">
+                    <div class="set-card-header">
+                        <div class="set-class">
+                            ${escapeHtml(set.className || 'N/A')}
+                            ${set.isOverdue ? '<span class="overdue-badge" style="margin-left: 8px;"><i class="fas fa-exclamation-triangle"></i> OVERDUE</span>' : ''}
+                        </div>
+                        <div class="menu-container">
+                            <button class="menu-button" onclick="toggleMenu(event, 'assigned-${set.assignmentID}')"><i class="fas fa-ellipsis-v"></i></button>
+                            <div class="dropdown-menu" id="menu-assigned-${set.assignmentID}">
+                                <button class="dropdown-item" onclick="confirmUnassignSet(${set.assignmentID})" style="color: #dc3545;"><i class="fas fa-user-times" style="color: #dc3545;"></i> Unassign</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="assigned-info">
+                        <div class="assigned-to"><i class="fas fa-user-tie"></i><span>Assigned to: <strong>${escapeHtml(set.assignedToFull || set.assignedTo)}</strong></span></div>
+                        <div class="assigned-to"><i class="fas fa-hourglass-end"></i><span>Due Date: <strong>${returnDate}</strong></span>${set.isOverdue ? '<span class="late-indicator"><i class="fas fa-exclamation-circle"></i> Late</span>' : ''}</div>
+                    </div>
+                    <div class="set-info">
+                        <div class="info-item"><strong><i class="fas fa-id-badge"></i> Set ID</strong><span>${formattedSetID}</span></div>
+                        <div class="info-item"><strong><i class="fas fa-graduation-cap"></i> Class</strong><span>${escapeHtml(set.className || 'N/A')}</span></div>
+                        <div class="info-item"><strong><i class="fas fa-users"></i> Gender</strong><span>${escapeHtml(set.gender || 'N/A')}</span></div>
+                        <div class="info-item"><strong><i class="fas fa-bookmark"></i> Section</strong><span>${escapeHtml(set.section || 'N/A')}</span></div>
+                        <div class="info-item"><strong><i class="fas fa-stream"></i> Field</strong><span>${escapeHtml(set.field || 'N/A')}</span></div>
+                        <div class="info-item"><strong><i class="fas fa-book-open"></i> Subject</strong><span>${escapeHtml(set.subject || 'N/A')}</span></div>
+                        <div class="info-item"><strong><i class="fas fa-calendar-check"></i> Test Date</strong><span>${testDate}</span></div>
+                        <div class="info-item"><strong><i class="fas fa-layer-group"></i> Copies</strong><span>${set.numCopies || 'N/A'}</span></div>
+                    </div>
+                    <div class="set-footer">
+                        <span class="set-date"><i class="far fa-clock"></i> Assigned: ${assignedDate}</span>
+                        <button class="btn-mark-completed ${overdueBtnClass}" onclick="confirmMarkAsCompleted(${set.assignmentID})"><i class="fas fa-check"></i> Mark as Done</button>
+                    </div>
+                </div>
+            `);
+        });
+    }
+
+    function toggleMenu(event, id) {
+        event.stopPropagation();
+        const menu = $(`#menu-${id}`);
+        $('.dropdown-menu').not(menu).removeClass('show');
+        $('.set-card').not(menu.closest('.set-card')).removeClass('menu-open');
+        menu.toggleClass('show');
+        const parentCard = menu.closest('.set-card');
+        if (menu.hasClass('show')) parentCard.addClass('menu-open'); else parentCard.removeClass('menu-open');
+    }
+
+    function closeAllMenus() { $('.dropdown-menu').removeClass('show'); $('.set-card').removeClass('menu-open'); }
+
+    function loadAvailableCheckers() {
+        $.ajax({
+            url: '@Url.Action("GetAvailableCheckers", "Admin")',
+            type: 'POST',
+            success: function (response) {
+                if (response.success) {
+                    const select = $('#select-checker');
+                    select.empty().append('<option value="">Choose a checker</option>');
+                    (response.data || []).forEach(checker => {
+                        const permissions = [];
+                        if (checker.isEditor) permissions.push('Editor');
+                        if (checker.isViewer) permissions.push('Viewer');
+                        select.append(`<option value="${checker.checkerID}">${escapeHtml(checker.fullName)} (${permissions.join(', ')})</option>`);
+                    });
+                } else { showError('Failed to load checkers'); }
+            },
+            error: function () { showError('Failed to load checkers'); }
+        });
+    }
+
+    function openAssignModal(setID, className, subject) {
+        currentSetToAssign = setID;
+        $('#assign-set-details').text(`Class: ${className || 'N/A'} - Subject: ${subject || 'N/A'}`);
+        $('#select-checker').val('');
+        const today = new Date();
+        const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+        $('#return-date').attr('min', todayStr).val(todayStr);
+        $('#assign-modal').addClass('show');
+    }
+
+    function closeAssignModal() { $('#assign-modal').removeClass('show'); currentSetToAssign = null; }
+
+    function submitAssignment() {
+        const checkerID = $('#select-checker').val();
+        const returnDate = $('#return-date').val();
+        if (!checkerID) { showError('Please select a checker'); return; }
+        if (!returnDate) { showError('Please select a due date'); return; }
+        const submitBtn = $('#btnAssignSubmit');
+        submitBtn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Assigning...');
+        $.ajax({
+            url: '@Url.Action("AssignSetToChecker", "Admin")',
+            type: 'POST',
+            data: { setID: currentSetToAssign, checkerID: parseInt(checkerID), returnDate: returnDate },
+            success: function (response) {
+                if (response.success) { showSuccess(response.message || 'Set assigned successfully'); closeAssignModal(); loadUnassignedSets(); loadAssignedSets(); }
+                else { showError(response.message || 'Failed to assign set'); }
+            },
+            error: function (xhr, status, error) { showError('Failed to assign set: ' + error); },
+            complete: function () { submitBtn.prop('disabled', false).html('Assign'); }
+        });
+    }
+
+    function openEditModal(setID) {
+        closeAllMenus();
+        $.ajax({
+            url: '@Url.Action("GetSetDetails", "Admin")',
+            type: 'POST',
+            data: { setID: setID },
+            success: function (response) {
+                if (response.success && response.data) {
+                    const set = response.data;
+                    $('#edit-set-id').val(set.setID);
+                    $('#edit-class').val(set.className || '');
+                    $('#edit-gender').val(set.gender || '');
+                    $('#edit-section').val(set.section || '');
+                    $('#edit-field').val(set.field || '');
+                    $('#edit-subject').val(set.subject || '');
+                    $('#edit-test-date').val(formatDateForInput(set.testDate));
+                    $('#edit-copies').val(set.numCopies || '');
+                    $('#edit-image-link').val(set.imageLink || '');
+                    $('#edit-modal').addClass('show');
+                } else { showError(response.message || 'Failed to load set details'); }
+            },
+            error: function (xhr, status, error) { showError('Failed to load set details: ' + error); }
+        });
+    }
+
+    function closeEditModal() { $('#edit-modal').removeClass('show'); }
+
+    function submitEdit() {
+        const setID = $('#edit-set-id').val();
+        const className = $('#edit-class').val();
+        const gender = $('#edit-gender').val();
+        const section = $('#edit-section').val();
+        const field = $('#edit-field').val();
+        const subject = $('#edit-subject').val();
+        const testDate = $('#edit-test-date').val();
+        const numCopies = $('#edit-copies').val();
+        const imageLink = $('#edit-image-link').val();
+        if (!className) { showError('Please select a class'); return; }
+        if (!gender) { showError('Please select a gender'); return; }
+        if (!section) { showError('Please select a section'); return; }
+        if (!field) { showError('Please select a field'); return; }
+        if (!subject) { showError('Please select a subject'); return; }
+        if (!testDate) { showError('Please select a test date'); return; }
+        if (!numCopies) { showError('Please enter number of copies'); return; }
+        const submitBtn = $('#btnEditSubmit');
+        submitBtn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Saving...');
+        $.ajax({
+            url: '@Url.Action("EditSet", "Admin")',
+            type: 'POST',
+            data: { setID: parseInt(setID), className, gender, section, field, subject, testDate, numCopies: parseInt(numCopies), imageLink: imageLink || null },
+            success: function (response) {
+                if (response.success) { showSuccess(response.message || 'Set updated successfully'); closeEditModal(); loadUnassignedSets(); }
+                else { showError(response.message || 'Failed to update set'); }
+            },
+            error: function (xhr, status, error) { showError('Failed to update set: ' + error); },
+            complete: function () { submitBtn.prop('disabled', false).html('Save Changes'); }
+        });
+    }
+
+    function showConfirmDialog(message, callback) { $('#confirm-message').html(message); confirmCallback = callback; $('#confirm-modal').addClass('show'); }
+    function closeConfirmModal() { $('#confirm-modal').removeClass('show'); confirmCallback = null; }
+
+    function confirmDeleteSet(setID) {
+        closeAllMenus();
+        showConfirmDialog('Are you sure you want to delete this set? This action cannot be undone.', function () { deleteSet(setID); });
+    }
+
+    function confirmUnassignSet(assignmentID) {
+        closeAllMenus();
+        showConfirmDialog('Are you sure you want to unassign this set? It will return to the unassigned sets list.', function () { unassignSet(assignmentID); });
+    }
+
+    function confirmMarkAsCompleted(assignmentID) {
+        showConfirmDialog('Mark this set as completed?', function () { markAsCompleted(assignmentID); });
+    }
+
+    function deleteSet(setID) {
+        $.ajax({
+            url: '@Url.Action("DeleteSet", "Admin")',
+            type: 'POST',
+            data: { setID: setID },
+            success: function (response) { if (response.success) { showSuccess(response.message || 'Set deleted successfully'); loadUnassignedSets(); closeConfirmModal(); } else { showError(response.message || 'Failed to delete set'); } },
+            error: function (xhr, status, error) { showError('Failed to delete set: ' + error); }
+        });
+    }
+
+    function markAsCompleted(assignmentID) {
+        const btn = $(`button[onclick="confirmMarkAsCompleted(${assignmentID})"]`);
+        btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Updating...');
+        $.ajax({
+            url: '@Url.Action("MarkAsCompleted", "Admin")',
+            type: 'POST',
+            data: { assignmentID: assignmentID },
+            success: function (response) {
+                if (response.success) { showSuccess(response.message || 'Set marked as completed'); loadAssignedSets(); loadUnassignedSets(); closeConfirmModal(); }
+                else { showError(response.message || 'Failed to mark as completed'); btn.prop('disabled', false).html('<i class="fas fa-check"></i> Mark as Done'); }
+            },
+            error: function (xhr, status, error) { showError('Failed to mark as completed: ' + error); btn.prop('disabled', false).html('<i class="fas fa-check"></i> Mark as Done'); }
+        });
+    }
+
+    function unassignSet(assignmentID) {
+        $.ajax({
+            url: '@Url.Action("UnassignSet", "Admin")',
+            type: 'POST',
+            data: { assignmentID: assignmentID },
+            success: function (response) { if (response.success) { showSuccess(response.message || 'Set unassigned successfully'); loadAssignedSets(); loadUnassignedSets(); closeConfirmModal(); } else { showError(response.message || 'Failed to unassign set'); } },
+            error: function (xhr, status, error) { showError('Failed to unassign set: ' + error); }
+        });
+    }
+
+    function filterUnassignedSets(searchTerm) {
+        if (!searchTerm.trim()) { displayUnassignedSets(unassignedSetsData); return; }
+        const filtered = (unassignedSetsData || []).filter(set => { const term = searchTerm.toLowerCase(); return (set.className && set.className.toLowerCase().includes(term)) || (set.subject && set.subject.toLowerCase().includes(term)) || (set.field && set.field.toLowerCase().includes(term)); });
+        displayUnassignedSets(filtered);
+    }
+
+    function filterAssignedSets(searchTerm) {
+        if (!searchTerm.trim()) { displayAssignedSets(assignedSetsData); return; }
+        const filtered = (assignedSetsData || []).filter(set => { const term = searchTerm.toLowerCase(); return (set.className && set.className.toLowerCase().includes(term)) || (set.subject && set.subject.toLowerCase().includes(term)) || (set.field && set.field.toLowerCase().includes(term)) || (set.assignedTo && set.assignedTo.toLowerCase().includes(term)) || (set.assignedToFull && set.assignedToFull.toLowerCase().includes(term)); });
+        displayAssignedSets(filtered);
+    }
+
+    function showSuccess(message) { showAlert(message, 'success'); }
+    function showError(message) { showAlert(message, 'error'); }
+
+    function showAlert(message, type) {
+        const alertId = 'alert-' + Date.now();
+        const icon = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle';
+        $('body').append(`<div id="${alertId}" class="custom-alert ${type}"><i class="fas ${icon}"></i><span class="alert-message">${escapeHtml(message)}</span><button class="alert-close" onclick="$('#${alertId}').remove()">&times;</button></div>`);
+        setTimeout(function () { $(`#${alertId}`).fadeOut(300, function () { $(this).remove(); }); }, 5000);
+    }
+</script>

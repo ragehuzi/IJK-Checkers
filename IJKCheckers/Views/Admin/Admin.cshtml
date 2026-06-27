@@ -1,0 +1,1276 @@
+﻿@{
+    ViewBag.Title = "Admin Dashboard";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .admin-profile-container {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    /* ==============================
+       WELCOME HEADER
+    ============================== */
+    .welcome-section {
+        background: linear-gradient(135deg, #001A35 0%, #002347 60%, #003366 100%);
+        border-radius: 16px;
+        padding: 36px 40px;
+        color: white;
+        margin-bottom: 30px;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 8px 32px rgba(0, 26, 53, 0.2);
+    }
+
+        .welcome-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(0,212,255,0.08) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .welcome-section::after {
+            content: '';
+            position: absolute;
+            bottom: -40%;
+            left: 20%;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(0,212,255,0.05) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+    .welcome-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: relative;
+        z-index: 1;
+    }
+
+    .welcome-info {
+        display: flex;
+        align-items: center;
+        gap: 22px;
+    }
+
+    .admin-avatar {
+        width: 72px;
+        height: 72px;
+        background: linear-gradient(135deg, rgba(0,212,255,0.2) 0%, rgba(0,150,255,0.1) 100%);
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 2px solid rgba(0,212,255,0.3);
+        flex-shrink: 0;
+    }
+
+        .admin-avatar i {
+            font-size: 30px;
+            color: #00d4ff;
+        }
+
+    .welcome-text h1 {
+        font-size: 26px;
+        font-weight: 700;
+        margin: 0 0 6px 0;
+        letter-spacing: -0.3px;
+    }
+
+    .welcome-text p {
+        font-size: 14px;
+        color: rgba(255,255,255,0.7);
+        margin: 0;
+        font-weight: 500;
+    }
+
+    .welcome-text .admin-role-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(0,212,255,0.15);
+        color: #00d4ff;
+        padding: 4px 14px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        margin-top: 8px;
+        border: 1px solid rgba(0,212,255,0.25);
+    }
+
+    .welcome-meta {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 6px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .welcome-meta-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        color: rgba(255,255,255,0.6);
+        font-weight: 500;
+    }
+
+        .welcome-meta-item i {
+            color: rgba(0,212,255,0.6);
+            font-size: 12px;
+            width: 16px;
+            text-align: center;
+        }
+
+    /* ==============================
+       STATS GRID
+    ============================== */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+        margin-bottom: 30px;
+    }
+
+    .stat-card {
+        background: white;
+        border-radius: 14px;
+        padding: 22px;
+        border: 1px solid #f1f5f9;
+        transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+        position: relative;
+        overflow: hidden;
+    }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgba(0,26,53,0.08);
+            border-color: transparent;
+        }
+
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            border-radius: 0 0 14px 14px;
+        }
+
+        .stat-card.checkers::after {
+            background: linear-gradient(90deg, #059669, #10b981);
+        }
+
+        .stat-card.pending::after {
+            background: linear-gradient(90deg, #f59e0b, #fbbf24);
+        }
+
+        .stat-card.sets::after {
+            background: linear-gradient(90deg, #3b82f6, #60a5fa);
+        }
+
+        .stat-card.assigned::after {
+            background: linear-gradient(90deg, #8b5cf6, #a78bfa);
+        }
+
+        .stat-card.completed::after {
+            background: linear-gradient(90deg, #059669, #34d399);
+        }
+
+        .stat-card.inprogress-card::after {
+            background: linear-gradient(90deg, #0ea5e9, #38bdf8);
+        }
+
+        .stat-card.overdue::after {
+            background: linear-gradient(90deg, #ef4444, #f87171);
+        }
+
+        .stat-card.announce::after {
+            background: linear-gradient(90deg, #6366f1, #818cf8);
+        }
+
+    .stat-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 16px;
+    }
+
+        .stat-icon i {
+            font-size: 18px;
+        }
+
+    .stat-card.checkers .stat-icon {
+        background: #ecfdf5;
+    }
+
+        .stat-card.checkers .stat-icon i {
+            color: #059669;
+        }
+
+    .stat-card.pending .stat-icon {
+        background: #fffbeb;
+    }
+
+        .stat-card.pending .stat-icon i {
+            color: #f59e0b;
+        }
+
+    .stat-card.sets .stat-icon {
+        background: #eff6ff;
+    }
+
+        .stat-card.sets .stat-icon i {
+            color: #3b82f6;
+        }
+
+    .stat-card.assigned .stat-icon {
+        background: #f5f3ff;
+    }
+
+        .stat-card.assigned .stat-icon i {
+            color: #8b5cf6;
+        }
+
+    .stat-card.completed .stat-icon {
+        background: #ecfdf5;
+    }
+
+        .stat-card.completed .stat-icon i {
+            color: #059669;
+        }
+
+    .stat-card.inprogress-card .stat-icon {
+        background: #f0f9ff;
+    }
+
+        .stat-card.inprogress-card .stat-icon i {
+            color: #0ea5e9;
+        }
+
+    .stat-card.overdue .stat-icon {
+        background: #fef2f2;
+    }
+
+        .stat-card.overdue .stat-icon i {
+            color: #ef4444;
+        }
+
+    .stat-card.announce .stat-icon {
+        background: #eef2ff;
+    }
+
+        .stat-card.announce .stat-icon i {
+            color: #6366f1;
+        }
+
+    .stat-value {
+        font-size: 28px;
+        font-weight: 800;
+        color: #0f172a;
+        line-height: 1;
+        margin-bottom: 6px;
+        letter-spacing: -0.5px;
+    }
+
+    .stat-label {
+        font-size: 13px;
+        color: #94a3b8;
+        font-weight: 600;
+        letter-spacing: 0.2px;
+    }
+
+    /* ==============================
+       BOTTOM SECTION
+    ============================== */
+    .bottom-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+    }
+
+    .section-card {
+        background: white;
+        border-radius: 14px;
+        border: 1px solid #f1f5f9;
+        overflow: hidden;
+    }
+
+    .section-header {
+        padding: 22px 26px;
+        border-bottom: 1px solid #f1f5f9;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .section-header-icon {
+        width: 38px;
+        height: 38px;
+        background: linear-gradient(135deg, #001A35, #002347);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+        .section-header-icon i {
+            color: #00d4ff;
+            font-size: 16px;
+        }
+
+    .section-header h3 {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 700;
+        color: #0f172a;
+    }
+
+    .section-body {
+        padding: 26px;
+    }
+
+    /* Profile Info Items */
+    .profile-info-list {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+    }
+
+    .profile-info-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 18px;
+        background: #f8fafc;
+        border-radius: 10px;
+        border: 1px solid #f1f5f9;
+        transition: all 0.2s ease;
+    }
+
+        .profile-info-item:hover {
+            background: #fff;
+            border-color: #e2e8f0;
+            box-shadow: 0 2px 8px rgba(0,26,53,0.04);
+        }
+
+    .profile-info-left {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+    }
+
+    .profile-info-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+        .profile-info-icon.email-icon {
+            background: #eff6ff;
+        }
+
+            .profile-info-icon.email-icon i {
+                color: #3b82f6;
+                font-size: 15px;
+            }
+
+        .profile-info-icon.user-icon {
+            background: #f0fdf4;
+        }
+
+            .profile-info-icon.user-icon i {
+                color: #059669;
+                font-size: 15px;
+            }
+
+        .profile-info-icon.date-icon {
+            background: #faf5ff;
+        }
+
+            .profile-info-icon.date-icon i {
+                color: #8b5cf6;
+                font-size: 15px;
+            }
+
+    .profile-info-text {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .profile-info-label {
+        font-size: 11px;
+        font-weight: 600;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .profile-info-value {
+        font-size: 14.5px;
+        font-weight: 600;
+        color: #0f172a;
+    }
+
+    .btn-edit-profile {
+        background: #f1f5f9;
+        border: 1px solid #e2e8f0;
+        color: #64748b;
+        padding: 8px 16px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 12px;
+        font-weight: 600;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+    }
+
+        .btn-edit-profile:hover {
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        .btn-edit-profile i {
+            font-size: 11px;
+        }
+
+    /* Quick Actions */
+    .quick-actions-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .quick-action-btn {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 16px 18px;
+        background: #f8fafc;
+        border: 1px solid #f1f5f9;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+        text-decoration: none;
+        color: inherit;
+    }
+
+        .quick-action-btn:hover {
+            background: #fff;
+            border-color: #e2e8f0;
+            box-shadow: 0 4px 12px rgba(0,26,53,0.06);
+            transform: translateX(4px);
+            text-decoration: none;
+            color: inherit;
+        }
+
+    .qa-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+        .qa-icon i {
+            font-size: 16px;
+        }
+
+        .qa-icon.qa-checkers {
+            background: #ecfdf5;
+        }
+
+            .qa-icon.qa-checkers i {
+                color: #059669;
+            }
+
+        .qa-icon.qa-sets {
+            background: #eff6ff;
+        }
+
+            .qa-icon.qa-sets i {
+                color: #3b82f6;
+            }
+
+        .qa-icon.qa-assign {
+            background: #f5f3ff;
+        }
+
+            .qa-icon.qa-assign i {
+                color: #8b5cf6;
+            }
+
+        .qa-icon.qa-announce {
+            background: #fef3c7;
+        }
+
+            .qa-icon.qa-announce i {
+                color: #f59e0b;
+            }
+
+        .qa-icon.qa-pending {
+            background: #fef2f2;
+        }
+
+            .qa-icon.qa-pending i {
+                color: #ef4444;
+            }
+
+        .qa-icon.qa-password {
+            background: #f0f9ff;
+        }
+
+            .qa-icon.qa-password i {
+                color: #0ea5e9;
+            }
+
+    .qa-text {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        flex: 1;
+    }
+
+    .qa-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: #0f172a;
+    }
+
+    .qa-desc {
+        font-size: 12px;
+        color: #94a3b8;
+        font-weight: 500;
+    }
+
+    .qa-arrow {
+        color: #cbd5e1;
+        font-size: 14px;
+        transition: all 0.2s ease;
+    }
+
+    .quick-action-btn:hover .qa-arrow {
+        color: #00b8d9;
+        transform: translateX(3px);
+    }
+
+    /* ==============================
+       MODALS - FULL VIEWPORT CENTERED
+    ============================== */
+    .admin-modal-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background: rgba(0,26,53,0.85);
+        z-index: 99999;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        backdrop-filter: blur(3px);
+        margin: 0;
+    }
+
+        .admin-modal-overlay.show {
+            display: flex;
+        }
+
+    .admin-modal {
+        background: #fff;
+        border-radius: 16px;
+        width: 100%;
+        max-width: 440px;
+        overflow: hidden;
+        box-shadow: 0 24px 64px rgba(0,26,53,0.4);
+        animation: adminModalSlide 0.3s cubic-bezier(0.4,0,0.2,1);
+        margin: 0 auto;
+        position: relative;
+    }
+
+    .admin-modal-header {
+        background: linear-gradient(135deg, #001A35, #002347);
+        padding: 22px 26px;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+        .admin-modal-header .modal-title-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .admin-modal-header i {
+            font-size: 18px;
+            color: #00d4ff;
+        }
+
+        .admin-modal-header h3 {
+            margin: 0;
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+    .admin-modal-close {
+        background: transparent;
+        border: none;
+        color: rgba(255,255,255,0.7);
+        font-size: 22px;
+        cursor: pointer;
+        padding: 0;
+        line-height: 1;
+        transition: color 0.2s;
+    }
+
+        .admin-modal-close:hover {
+            color: white;
+        }
+
+    .admin-modal-body {
+        padding: 26px;
+    }
+
+    .admin-form-group {
+        margin-bottom: 20px;
+    }
+
+    .admin-form-label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        color: #334155;
+        margin-bottom: 8px;
+        letter-spacing: 0.2px;
+    }
+
+    .admin-form-input {
+        width: 100%;
+        padding: 12px 16px;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 10px;
+        font-size: 14px;
+        color: #0f172a;
+        background: #f8fafc;
+        box-sizing: border-box;
+        transition: all 0.3s ease;
+        font-family: inherit;
+    }
+
+        .admin-form-input:focus {
+            outline: none;
+            border-color: #00b8d9;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(0,184,217,0.08);
+        }
+
+        .admin-form-input::placeholder {
+            color: #94a3b8;
+        }
+
+    .password-wrapper {
+        position: relative;
+    }
+
+        .password-wrapper .admin-form-input {
+            padding-right: 48px;
+        }
+
+    .toggle-password {
+        position: absolute;
+        right: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        color: #94a3b8;
+        cursor: pointer;
+        font-size: 15px;
+        padding: 4px;
+        transition: color 0.2s;
+    }
+
+        .toggle-password:hover {
+            color: #64748b;
+        }
+
+    .admin-modal-footer {
+        padding: 18px 26px;
+        border-top: 1px solid #f1f5f9;
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        background: #fafbfc;
+    }
+
+    .btn-modal-cancel {
+        background: #f8f9fa;
+        color: #334155;
+        border: 1.5px solid #e2e8f0;
+        padding: 10px 24px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 600;
+        transition: all 0.2s;
+    }
+
+        .btn-modal-cancel:hover {
+            background: #f1f5f9;
+        }
+
+    .btn-modal-save {
+        background: linear-gradient(135deg, #001A35, #002347);
+        color: white;
+        border: none;
+        padding: 10px 24px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+        .btn-modal-save:hover {
+            background: linear-gradient(135deg, #000d1c, #001A35);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0,26,53,0.3);
+        }
+
+        .btn-modal-save:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+    /* Toast */
+    .admin-toast {
+        display: none;
+        position: fixed;
+        top: 85px;
+        right: 30px;
+        z-index: 100000;
+        padding: 14px 24px;
+        border-radius: 12px;
+        font-size: 14px;
+        font-weight: 600;
+        color: #fff;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+        animation: toastSlideIn 0.3s ease;
+        max-width: 380px;
+    }
+
+        .admin-toast.success {
+            background: linear-gradient(135deg, #059669, #10b981);
+        }
+
+        .admin-toast.error {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+        }
+
+    @@keyframes toastSlideIn {
+        from {
+            opacity: 0;
+            transform: translateX(40px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    @@keyframes adminModalSlide {
+        from {
+            opacity: 0;
+            transform: translateY(30px) scale(0.97);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+
+    /* ==============================
+       RESPONSIVE
+    ============================== */
+    @@media (max-width: 1024px) {
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .welcome-top {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 18px;
+        }
+
+        .welcome-meta {
+            align-items: flex-start;
+        }
+
+        .welcome-section {
+            padding: 28px 24px;
+        }
+
+        .bottom-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .stat-card {
+            padding: 18px;
+        }
+
+        .stat-value {
+            font-size: 24px;
+        }
+    }
+
+    @@media (max-width: 480px) {
+        .welcome-info {
+            gap: 14px;
+        }
+
+        .admin-avatar {
+            width: 56px;
+            height: 56px;
+        }
+
+            .admin-avatar i {
+                font-size: 24px;
+            }
+
+        .welcome-text h1 {
+            font-size: 20px;
+        }
+
+        .profile-info-item {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .btn-edit-profile {
+            align-self: flex-end;
+        }
+
+        .admin-modal {
+            max-width: 100%;
+        }
+
+        .admin-modal-footer {
+            flex-direction: column;
+        }
+
+            .admin-modal-footer .btn-modal-cancel,
+            .admin-modal-footer .btn-modal-save {
+                width: 100%;
+                text-align: center;
+            }
+    }
+</style>
+
+<div class="admin-toast" id="adminToast"></div>
+
+<div class="admin-profile-container">
+
+    <!-- WELCOME SECTION -->
+    <div class="welcome-section">
+        <div class="welcome-top">
+            <div class="welcome-info">
+                <div class="admin-avatar">
+                    <i class="fas fa-user-shield"></i>
+                </div>
+                <div class="welcome-text">
+                    <h1>Welcome, @(ViewBag.AdminUsername ?? "Admin")</h1>
+                    <p>IJK Coaching System — Administration Panel</p>
+                    <span class="admin-role-tag"><i class="fas fa-crown"></i> System Administrator</span>
+                </div>
+            </div>
+            <div class="welcome-meta">
+                <span class="welcome-meta-item"><i class="fas fa-envelope"></i> @ViewBag.AdminEmail</span>
+                <span class="welcome-meta-item"><i class="fas fa-calendar"></i> Member since @ViewBag.AdminCreatedAt</span>
+                <span class="welcome-meta-item"><i class="fas fa-chart-bar"></i> @ViewBag.CurrentMonth Overview</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- STATS GRID -->
+    <div class="stats-grid">
+        <div class="stat-card checkers">
+            <div class="stat-icon"><i class="fas fa-users"></i></div>
+            <div class="stat-value" id="statCheckers">@ViewBag.TotalApprovedCheckers</div>
+            <div class="stat-label">Active Checkers</div>
+        </div>
+        <div class="stat-card pending">
+            <div class="stat-icon"><i class="fas fa-hourglass-half"></i></div>
+            <div class="stat-value" id="statPending">@ViewBag.PendingRequests</div>
+            <div class="stat-label">Pending Requests</div>
+        </div>
+        <div class="stat-card sets">
+            <div class="stat-icon"><i class="fas fa-layer-group"></i></div>
+            <div class="stat-value" id="statTotalSets">@ViewBag.TotalSets</div>
+            <div class="stat-label">Total Sets</div>
+        </div>
+        <div class="stat-card assigned">
+            <div class="stat-icon"><i class="fas fa-share"></i></div>
+            <div class="stat-value" id="statAssigned">@ViewBag.AssignedSets</div>
+            <div class="stat-label">Assigned Sets</div>
+        </div>
+        <div class="stat-card completed">
+            <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+            <div class="stat-value" id="statCompleted">@ViewBag.CompletedThisMonth</div>
+            <div class="stat-label">Completed This Month</div>
+        </div>
+        <div class="stat-card inprogress-card">
+            <div class="stat-icon"><i class="fas fa-clock"></i></div>
+            <div class="stat-value" id="statProgress">@ViewBag.InProgressCount</div>
+            <div class="stat-label">In Progress</div>
+        </div>
+        <div class="stat-card overdue">
+            <div class="stat-icon"><i class="fas fa-exclamation-triangle"></i></div>
+            <div class="stat-value" id="statOverdue">@ViewBag.OverdueCount</div>
+            <div class="stat-label">Overdue</div>
+        </div>
+        <div class="stat-card announce">
+            <div class="stat-icon"><i class="fas fa-bullhorn"></i></div>
+            <div class="stat-value" id="statAnnounce">@ViewBag.TotalAnnouncements</div>
+            <div class="stat-label">Announcements</div>
+        </div>
+    </div>
+
+    <!-- BOTTOM SECTION -->
+    <div class="bottom-grid">
+
+        <!-- PROFILE INFO -->
+        <div class="section-card">
+            <div class="section-header">
+                <div class="section-header-icon"><i class="fas fa-user-circle"></i></div>
+                <h3>Profile Information</h3>
+            </div>
+            <div class="section-body">
+                <div class="profile-info-list">
+                    <div class="profile-info-item">
+                        <div class="profile-info-left">
+                            <div class="profile-info-icon user-icon"><i class="fas fa-user"></i></div>
+                            <div class="profile-info-text">
+                                <span class="profile-info-label">Username</span>
+                                <span class="profile-info-value" id="displayUsername">@ViewBag.AdminUsername</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="profile-info-item">
+                        <div class="profile-info-left">
+                            <div class="profile-info-icon email-icon"><i class="fas fa-envelope"></i></div>
+                            <div class="profile-info-text">
+                                <span class="profile-info-label">Email Address</span>
+                                <span class="profile-info-value" id="displayEmail">@ViewBag.AdminEmail</span>
+                            </div>
+                        </div>
+                        <button class="btn-edit-profile" onclick="openEditEmailModal()">
+                            <i class="fas fa-pen"></i> Edit
+                        </button>
+                    </div>
+                    <div class="profile-info-item">
+                        <div class="profile-info-left">
+                            <div class="profile-info-icon date-icon"><i class="fas fa-calendar-alt"></i></div>
+                            <div class="profile-info-text">
+                                <span class="profile-info-label">Account Created</span>
+                                <span class="profile-info-value">@ViewBag.AdminCreatedAt</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="profile-info-item">
+                        <div class="profile-info-left">
+                            <div class="profile-info-icon" style="background:#fff7ed;"><i class="fas fa-lock" style="color:#f97316;font-size:15px;"></i></div>
+                            <div class="profile-info-text">
+                                <span class="profile-info-label">Password</span>
+                                <span class="profile-info-value">••••••••</span>
+                            </div>
+                        </div>
+                        <button class="btn-edit-profile" onclick="openChangePasswordModal()">
+                            <i class="fas fa-key"></i> Change
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- QUICK ACTIONS -->
+        <div class="section-card">
+            <div class="section-header">
+                <div class="section-header-icon"><i class="fas fa-bolt"></i></div>
+                <h3>Quick Actions</h3>
+            </div>
+            <div class="section-body">
+                <div class="quick-actions-list">
+                    <a href="@Url.Action("ManageCheckers", "Admin")" class="quick-action-btn">
+                        <div class="qa-icon qa-checkers"><i class="fas fa-users-cog"></i></div>
+                        <div class="qa-text">
+                            <span class="qa-title">Manage Checkers</span>
+                            <span class="qa-desc">View and manage checker permissions</span>
+                        </div>
+                        <i class="fas fa-chevron-right qa-arrow"></i>
+                    </a>
+                    <a href="@Url.Action("PendingRequests", "Admin")" class="quick-action-btn">
+                        <div class="qa-icon qa-pending"><i class="fas fa-hourglass-end"></i></div>
+                        <div class="qa-text">
+                            <span class="qa-title">Pending Requests</span>
+                            <span class="qa-desc">Approve or reject new checkers</span>
+                        </div>
+                        <i class="fas fa-chevron-right qa-arrow"></i>
+                    </a>
+                    <a href="@Url.Action("AddSets", "Admin")" class="quick-action-btn">
+                        <div class="qa-icon qa-sets"><i class="fas fa-plus-circle"></i></div>
+                        <div class="qa-text">
+                            <span class="qa-title">Add Sets</span>
+                            <span class="qa-desc">Create new test paper sets</span>
+                        </div>
+                        <i class="fas fa-chevron-right qa-arrow"></i>
+                    </a>
+                    <a href="@Url.Action("AssignSet", "Admin")" class="quick-action-btn">
+                        <div class="qa-icon qa-assign"><i class="fas fa-share"></i></div>
+                        <div class="qa-text">
+                            <span class="qa-title">Assign Sets</span>
+                            <span class="qa-desc">Assign sets to checkers</span>
+                        </div>
+                        <i class="fas fa-chevron-right qa-arrow"></i>
+                    </a>
+                    <a href="@Url.Action("MakeAnnouncement", "Admin")" class="quick-action-btn">
+                        <div class="qa-icon qa-announce"><i class="fas fa-bullhorn"></i></div>
+                        <div class="qa-text">
+                            <span class="qa-title">Make Announcement</span>
+                            <span class="qa-desc">Send notifications to checkers</span>
+                        </div>
+                        <i class="fas fa-chevron-right qa-arrow"></i>
+                    </a>
+                    <a href="javascript:void(0);" class="quick-action-btn" onclick="openChangePasswordModal()">
+                        <div class="qa-icon qa-password"><i class="fas fa-key"></i></div>
+                        <div class="qa-text">
+                            <span class="qa-title">Change Password</span>
+                            <span class="qa-desc">Update your login credentials</span>
+                        </div>
+                        <i class="fas fa-chevron-right qa-arrow"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- EDIT EMAIL MODAL -->
+<div class="admin-modal-overlay" id="editEmailModal">
+    <div class="admin-modal">
+        <div class="admin-modal-header">
+            <div class="modal-title-group">
+                <i class="fas fa-envelope"></i>
+                <h3>Update Email Address</h3>
+            </div>
+            <button class="admin-modal-close" onclick="closeEditEmailModal()">&times;</button>
+        </div>
+        <div class="admin-modal-body">
+            <div class="admin-form-group">
+                <label class="admin-form-label">New Email Address</label>
+                <input type="email" class="admin-form-input" id="newEmailInput" placeholder="Enter new email address" />
+            </div>
+        </div>
+        <div class="admin-modal-footer">
+            <button class="btn-modal-cancel" onclick="closeEditEmailModal()">Cancel</button>
+            <button class="btn-modal-save" id="btnSaveEmail">Save Changes</button>
+        </div>
+    </div>
+</div>
+
+<!-- CHANGE PASSWORD MODAL -->
+<div class="admin-modal-overlay" id="changePasswordModal">
+    <div class="admin-modal">
+        <div class="admin-modal-header">
+            <div class="modal-title-group">
+                <i class="fas fa-key"></i>
+                <h3>Change Password</h3>
+            </div>
+            <button class="admin-modal-close" onclick="closeChangePasswordModal()">&times;</button>
+        </div>
+        <div class="admin-modal-body">
+            <div class="admin-form-group">
+                <label class="admin-form-label">Current Password</label>
+                <div class="password-wrapper">
+                    <input type="password" class="admin-form-input" id="currentPasswordInput" placeholder="Enter current password" />
+                    <button class="toggle-password" onclick="togglePass('currentPasswordInput', this)"><i class="fas fa-eye"></i></button>
+                </div>
+            </div>
+            <div class="admin-form-group">
+                <label class="admin-form-label">New Password</label>
+                <div class="password-wrapper">
+                    <input type="password" class="admin-form-input" id="newPasswordInput" placeholder="Enter new password (min 6 chars)" />
+                    <button class="toggle-password" onclick="togglePass('newPasswordInput', this)"><i class="fas fa-eye"></i></button>
+                </div>
+            </div>
+            <div class="admin-form-group" style="margin-bottom: 0;">
+                <label class="admin-form-label">Confirm New Password</label>
+                <div class="password-wrapper">
+                    <input type="password" class="admin-form-input" id="confirmPasswordInput" placeholder="Re-enter new password" />
+                    <button class="toggle-password" onclick="togglePass('confirmPasswordInput', this)"><i class="fas fa-eye"></i></button>
+                </div>
+            </div>
+        </div>
+        <div class="admin-modal-footer">
+            <button class="btn-modal-cancel" onclick="closeChangePasswordModal()">Cancel</button>
+            <button class="btn-modal-save" id="btnSavePassword">Change Password</button>
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    $(document).ready(function () {
+        $('#btnSaveEmail').click(function () { submitEmailUpdate(); });
+        $('#btnSavePassword').click(function () { submitPasswordChange(); });
+
+        $('.admin-modal-overlay').click(function (e) { if (e.target === this) $(this).removeClass('show'); });
+
+        $(document).keydown(function (e) {
+            if (e.key === 'Escape') {
+                closeEditEmailModal();
+                closeChangePasswordModal();
+            }
+        });
+
+        $('#newEmailInput').keydown(function (e) { if (e.key === 'Enter') submitEmailUpdate(); });
+        $('#confirmPasswordInput').keydown(function (e) { if (e.key === 'Enter') submitPasswordChange(); });
+    });
+
+    // ===== EDIT EMAIL =====
+    function openEditEmailModal() {
+        $('#newEmailInput').val($('#displayEmail').text().trim());
+        $('#editEmailModal').addClass('show');
+        setTimeout(function () { $('#newEmailInput').focus().select(); }, 200);
+    }
+
+    function closeEditEmailModal() { $('#editEmailModal').removeClass('show'); }
+
+    function submitEmailUpdate() {
+        var email = $('#newEmailInput').val().trim();
+        if (!email) { showAdminToast('Email cannot be empty', 'error'); return; }
+
+        var emailRegex = /^[^\s@@]+@@[^\s@@]+\.[^\s@@]+$/;
+        if (!emailRegex.test(email)) { showAdminToast('Please enter a valid email address', 'error'); return; }
+
+        var btn = $('#btnSaveEmail');
+        btn.prop('disabled', true).text('Saving...');
+
+        $.ajax({
+            url: '@Url.Action("UpdateAdminEmail", "Admin")',
+            type: 'POST',
+            data: { email: email },
+            success: function (response) {
+                if (response.success) {
+                    showAdminToast(response.message, 'success');
+                    $('#displayEmail').text(email);
+                    closeEditEmailModal();
+                } else {
+                    showAdminToast(response.message || 'Failed to update email', 'error');
+                }
+            },
+            error: function () { showAdminToast('Network error', 'error'); },
+            complete: function () { btn.prop('disabled', false).text('Save Changes'); }
+        });
+    }
+
+    // ===== CHANGE PASSWORD =====
+    function openChangePasswordModal() {
+        $('#currentPasswordInput').val('');
+        $('#newPasswordInput').val('');
+        $('#confirmPasswordInput').val('');
+        $('#changePasswordModal').addClass('show');
+        setTimeout(function () { $('#currentPasswordInput').focus(); }, 200);
+    }
+
+    function closeChangePasswordModal() { $('#changePasswordModal').removeClass('show'); }
+
+    function submitPasswordChange() {
+        var current = $('#currentPasswordInput').val();
+        var newPass = $('#newPasswordInput').val();
+        var confirm = $('#confirmPasswordInput').val();
+
+        if (!current || !newPass || !confirm) { showAdminToast('All fields are required', 'error'); return; }
+        if (newPass.length < 6) { showAdminToast('Password must be at least 6 characters', 'error'); return; }
+        if (newPass !== confirm) { showAdminToast('New password and confirm password do not match', 'error'); return; }
+
+        var btn = $('#btnSavePassword');
+        btn.prop('disabled', true).text('Changing...');
+
+        $.ajax({
+            url: '@Url.Action("ChangeAdminPassword", "Admin")',
+            type: 'POST',
+            data: { currentPassword: current, newPassword: newPass, confirmPassword: confirm },
+            success: function (response) {
+                if (response.success) {
+                    showAdminToast(response.message, 'success');
+                    closeChangePasswordModal();
+                } else {
+                    showAdminToast(response.message || 'Failed to change password', 'error');
+                }
+            },
+            error: function () { showAdminToast('Network error', 'error'); },
+            complete: function () { btn.prop('disabled', false).text('Change Password'); }
+        });
+    }
+
+    // ===== TOGGLE PASSWORD VISIBILITY =====
+    function togglePass(inputId, btn) {
+        var input = document.getElementById(inputId);
+        var icon = btn.querySelector('i');
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.classList.remove('fa-eye');
+            icon.classList.add('fa-eye-slash');
+        } else {
+            input.type = 'password';
+            icon.classList.remove('fa-eye-slash');
+            icon.classList.add('fa-eye');
+        }
+    }
+
+    // ===== TOAST =====
+    function showAdminToast(msg, type) {
+        var t = $('#adminToast');
+        t.removeClass('success error').addClass(type).text(msg).fadeIn(300);
+        setTimeout(function () { t.fadeOut(300); }, 3500);
+    }
+</script>

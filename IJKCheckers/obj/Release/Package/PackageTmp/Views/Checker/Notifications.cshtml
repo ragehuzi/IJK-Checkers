@@ -1,0 +1,629 @@
+﻿@{
+    ViewBag.Title = "Notifications";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .notifications-container {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 30px 20px;
+    }
+
+    .page-header {
+        margin-bottom: 30px;
+    }
+
+        .page-header h1 {
+            font-size: 32px;
+            font-weight: 700;
+            color: #001A35;
+            margin: 0 0 6px 0;
+        }
+
+        .page-header p {
+            font-size: 15px;
+            color: #666;
+            margin: 0;
+        }
+
+    /* Stats Row */
+    .stats-row {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+    }
+
+    .stat-pill {
+        background: linear-gradient(135deg, #001A35 0%, #002347 100%);
+        color: white;
+        border-radius: 10px;
+        padding: 16px 24px;
+        flex: 1;
+        min-width: 140px;
+        box-shadow: 0 3px 10px rgba(0,26,53,0.12);
+    }
+
+        .stat-pill .label {
+            font-size: 12px;
+            color: rgba(255,255,255,0.75);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        .stat-pill .value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #00d4ff;
+        }
+
+        .stat-pill.unread-pill {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+        }
+
+            .stat-pill.unread-pill .value {
+                color: white;
+            }
+
+    /* Notification Cards */
+    .notifications-list {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        margin-bottom: 30px;
+        min-height: 150px;
+    }
+
+    .notif-card {
+        background: white;
+        border-radius: 12px;
+        padding: 18px 20px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+        display: flex;
+        align-items: flex-start;
+        gap: 15px;
+        transition: all 0.3s ease;
+        border-left: 5px solid #e0e0e0;
+        animation: slideInUp 0.35s ease;
+    }
+
+        .notif-card:hover {
+            box-shadow: 0 4px 16px rgba(0,0,0,0.11);
+        }
+
+        /* New (unread) notification - teal border */
+        .notif-card.is-new {
+            border-left-color: #00d4ff;
+            background: #f0fdff;
+        }
+
+        /* Global / For-All notification */
+        .notif-card.is-global {
+            border-left-color: #3498db;
+        }
+
+        .notif-card.is-new.is-global {
+            border-left-color: #00d4ff;
+            background: #f0fdff;
+        }
+
+        /* Personal notification */
+        .notif-card.is-personal {
+            border-left-color: #9b59b6;
+        }
+
+        .notif-card.is-new.is-personal {
+            border-left-color: #00d4ff;
+            background: #f0fdff;
+        }
+
+    .notif-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        font-size: 16px;
+    }
+
+        .notif-icon.global-icon {
+            background: rgba(52, 152, 219, 0.12);
+            color: #3498db;
+        }
+
+        .notif-icon.personal-icon {
+            background: rgba(155, 89, 182, 0.12);
+            color: #9b59b6;
+        }
+
+        .notif-icon.new-icon {
+            background: rgba(0, 212, 255, 0.15);
+            color: #00b8e6;
+        }
+
+    .notif-body {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .notif-top-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 5px;
+        flex-wrap: wrap;
+    }
+
+    .notif-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px 10px;
+        border-radius: 12px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .badge-global {
+        background: rgba(52, 152, 219, 0.12);
+        color: #2980b9;
+    }
+
+    .badge-personal {
+        background: rgba(155, 89, 182, 0.12);
+        color: #8e44ad;
+    }
+
+    .badge-new {
+        background: rgba(0, 212, 255, 0.15);
+        color: #00a0b8;
+    }
+
+    .notif-message {
+        font-size: 14px;
+        color: #333;
+        line-height: 1.5;
+        word-break: break-word;
+    }
+
+    .notif-title {
+        font-size: 15px;
+        font-weight: 700;
+        color: #001A35;
+        margin-bottom: 4px;
+    }
+
+    .notif-time {
+        font-size: 11px;
+        color: #aaa;
+        margin-top: 6px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+    }
+
+        .empty-state i {
+            font-size: 48px;
+            color: #ddd;
+            margin-bottom: 14px;
+        }
+
+        .empty-state h3 {
+            font-size: 20px;
+            color: #777;
+            margin-bottom: 6px;
+        }
+
+        .empty-state p {
+            font-size: 14px;
+            color: #aaa;
+        }
+
+    /* Load More */
+    .load-more-container {
+        text-align: center;
+        margin-top: 10px;
+        margin-bottom: 30px;
+    }
+
+    .btn-load-more {
+        background: linear-gradient(135deg, #001A35 0%, #002347 100%);
+        color: white;
+        padding: 12px 40px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .btn-load-more:hover:not(:disabled) {
+            background: linear-gradient(135deg, #000d1c 0%, #001A35 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,26,53,0.3);
+        }
+
+        .btn-load-more:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-load-more .btn-spinner {
+            display: none;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #fff;
+            border-top: 2px solid transparent;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        .btn-load-more.loading .btn-spinner {
+            display: inline-block;
+        }
+
+        .btn-load-more.loading .btn-icon {
+            display: none;
+        }
+
+    /* Loading Overlay */
+    body.loading-active::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0,26,53,0.55);
+        z-index: 9998;
+        backdrop-filter: blur(2px);
+    }
+
+    #loadingOverlay {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        z-index: 9999;
+        pointer-events: auto;
+    }
+
+        #loadingOverlay.hidden {
+            display: none !important;
+        }
+
+        #loadingOverlay.show {
+            display: block !important;
+            animation: popIn 0.3s cubic-bezier(0.34,1.56,0.64,1);
+        }
+
+    .loading-box {
+        background: white;
+        border-radius: 12px;
+        padding: 40px;
+        text-align: center;
+        box-shadow: 0 15px 40px rgba(0,26,53,0.35);
+        min-width: 200px;
+    }
+
+        .loading-box .spinner {
+            width: 48px;
+            height: 48px;
+            border: 4px solid rgba(0,212,255,0.2);
+            border-top: 4px solid #00d4ff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 18px;
+        }
+
+        .loading-box .loading-text {
+            color: #333;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+    @@keyframes spin {
+        0% {
+            transform: rotate(0deg);
+        }
+
+        100% {
+            transform: rotate(360deg);
+        }
+    }
+
+    @@keyframes slideInUp {
+        from {
+            opacity: 0;
+            transform: translateY(18px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @@keyframes popIn {
+        from {
+            opacity: 0;
+            transform: translate(-50%,-50%) scale(0.9);
+        }
+
+        to {
+            opacity: 1;
+            transform: translate(-50%,-50%) scale(1);
+        }
+    }
+
+    @@media (max-width: 480px) {
+        .notifications-container {
+            padding: 15px 10px;
+        }
+
+        .page-header h1 {
+            font-size: 22px;
+        }
+
+        .stats-row {
+            gap: 10px;
+        }
+
+        .stat-pill {
+            min-width: 100px;
+            padding: 12px 16px;
+        }
+
+            .stat-pill .value {
+                font-size: 22px;
+            }
+
+        .notif-card {
+            padding: 14px 14px;
+        }
+
+        .loading-box {
+            padding: 30px 20px;
+            min-width: auto;
+            margin: 15px;
+        }
+    }
+</style>
+
+<!-- Loading Overlay -->
+<div class="hidden" id="loadingOverlay">
+    <div class="loading-box">
+        <div class="spinner"></div>
+        <div class="loading-text">Loading notifications...</div>
+    </div>
+</div>
+
+<div class="notifications-container">
+    <div class="page-header">
+        <h1>Notifications</h1>
+        <p>Stay updated with all your assignments and activities</p>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row">
+        <div class="stat-pill">
+            <div class="label">Total</div>
+            <div class="value" id="totalCountVal">@ViewBag.TotalCount</div>
+        </div>
+        @if ((int)ViewBag.UnreadCount > 0)
+        {
+            <div class="stat-pill unread-pill">
+                <div class="label">New</div>
+                <div class="value">@ViewBag.UnreadCount</div>
+            </div>
+        }
+    </div>
+
+    <!-- Notifications List -->
+    <div class="notifications-list" id="notificationsList"></div>
+
+    <!-- Load More -->
+    <div class="load-more-container" id="loadMoreContainer" style="display:none;">
+        <button class="btn-load-more" id="loadMoreBtn" type="button">
+            <span class="btn-spinner"></span>
+            <i class="fas fa-chevron-down btn-icon"></i>
+            Load More
+        </button>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    var $j = jQuery.noConflict();
+
+    // lastSeenUtc passed from server — used to determine "new" notifications
+    var lastSeenUtc = new Date('@Html.Raw(ViewBag.LastSeenUtc)');
+    var currentSkip = 0;
+    var allLoaded = [];
+    var isLoading = false;
+    var minimumLoadTime = 400;
+
+    $j(document).ready(function () {
+        loadNotifications();
+
+        $j(document).on('click', '#loadMoreBtn', function (e) {
+            e.preventDefault();
+            if (isLoading) return;
+            loadMoreNotifications();
+        });
+    });
+
+    function showLoading() {
+        isLoading = true;
+        $j('body').addClass('loading-active');
+        $j('#loadingOverlay').removeClass('hidden').addClass('show');
+    }
+
+    function hideLoading() {
+        isLoading = false;
+        $j('body').removeClass('loading-active');
+        $j('#loadingOverlay').removeClass('show').addClass('hidden');
+    }
+
+    function delayedHideLoading(startTime) {
+        var elapsed = Date.now() - startTime;
+        var remaining = minimumLoadTime - elapsed;
+        if (remaining > 0) {
+            setTimeout(function () { hideLoading(); }, remaining);
+        } else {
+            hideLoading();
+        }
+    }
+
+    function loadNotifications() {
+        var startTime = Date.now();
+        showLoading();
+
+        $j.ajax({
+            url: '@Url.Action("GetNotifications", "Checker")',
+            type: 'POST',
+            dataType: 'json',
+            data: { skip: 0, pageSize: 10 },
+            success: function (response) {
+                if (response.success) {
+                    allLoaded = response.data || [];
+                    renderNotifications(allLoaded, false);
+                    currentSkip = response.loadedCount;
+                    if (response.hasMore) {
+                        $j('#loadMoreContainer').show();
+                    } else {
+                        $j('#loadMoreContainer').hide();
+                    }
+                } else {
+                    $j('#notificationsList').html(emptyState('Error loading notifications: ' + (response.message || '')));
+                }
+            },
+            error: function () {
+                $j('#notificationsList').html(emptyState('Failed to connect. Please try again.'));
+            },
+            complete: function () { delayedHideLoading(startTime); }
+        });
+    }
+
+    function loadMoreNotifications() {
+        var startTime = Date.now();
+        var btn = $j('#loadMoreBtn');
+        btn.addClass('loading').prop('disabled', true);
+        showLoading();
+
+        $j.ajax({
+            url: '@Url.Action("GetNotifications", "Checker")',
+            type: 'POST',
+            dataType: 'json',
+            data: { skip: currentSkip, pageSize: 10 },
+            success: function (response) {
+                if (response.success) {
+                    var newItems = response.data || [];
+                    allLoaded = allLoaded.concat(newItems);
+                    renderNotifications(allLoaded, false);
+                    currentSkip = response.loadedCount;
+                    if (!response.hasMore) {
+                        $j('#loadMoreContainer').hide();
+                    }
+                }
+            },
+            error: function () { },
+            complete: function () {
+                delayedHideLoading(startTime);
+                btn.removeClass('loading').prop('disabled', false);
+            }
+        });
+    }
+
+    function renderNotifications(items, append) {
+        var container = $j('#notificationsList');
+
+        if (!items || items.length === 0) {
+            container.html(emptyState('No notifications yet'));
+            return;
+        }
+
+        var html = '';
+        items.forEach(function (n) {
+            var createdDate = new Date(n.createdAtUtc);
+            var isNew = createdDate > lastSeenUtc;
+
+            // Parse title and message
+            var title = '';
+            var msg = n.textMessage;
+            if (msg && msg.startsWith('[TITLE]')) {
+                var endIdx = msg.indexOf('[/TITLE]');
+                if (endIdx > 7) {
+                    title = msg.substring(7, endIdx);
+                    msg = msg.substring(endIdx + 8);
+                }
+            }
+            // If textMessage doesn't have the [TITLE] prefix, it's just a plain message
+            // (backward compat or simple announcements)
+
+            var cardClasses = 'notif-card';
+            if (isNew) cardClasses += ' is-new';
+            cardClasses += n.isGlobal ? ' is-global' : ' is-personal';
+
+            var iconClass = n.isGlobal ? 'global-icon' : 'personal-icon';
+            if (isNew) iconClass = 'new-icon';
+            var iconFa = n.isGlobal ? 'fa-bullhorn' : 'fa-user-shield';
+            if (isNew) iconFa = 'fa-bell';
+
+            var badgeHtml = '';
+            if (isNew) {
+                badgeHtml += '<span class="notif-badge badge-new"><i class="fas fa-circle" style="font-size:7px;"></i> New</span>';
+            }
+            badgeHtml += n.isGlobal
+                ? '<span class="notif-badge badge-global"><i class="fas fa-users"></i> For All</span>'
+                : '<span class="notif-badge badge-personal"><i class="fas fa-user"></i> For You</span>';
+
+            var titleHtml = title ? '<div class="notif-title">' + escapeHtml(title) + '</div>' : '';
+
+            html += `
+                <div class="${cardClasses}">
+                    <div class="notif-icon ${iconClass}">
+                        <i class="fas ${iconFa}"></i>
+                    </div>
+                    <div class="notif-body">
+                        <div class="notif-top-row">${badgeHtml}</div>
+                        ${titleHtml}
+                        <div class="notif-message">${escapeHtml(msg)}</div>
+                        <div class="notif-time"><i class="far fa-clock"></i> ${escapeHtml(n.createdAtPakistan)}</div>
+                    </div>
+                </div>
+            `;
+        });
+
+        container.html(html);
+    }
+
+    function emptyState(msg) {
+        return `<div class="empty-state"><i class="fas fa-bell-slash"></i><h3>No Notifications</h3><p>${escapeHtml(msg)}</p></div>`;
+    }
+
+    function escapeHtml(text) {
+        if (!text) return '';
+        var div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+</script>

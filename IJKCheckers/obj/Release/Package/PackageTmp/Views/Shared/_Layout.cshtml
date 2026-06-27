@@ -1,0 +1,1091 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title - IJK Coaching System</title>
+    <link href="~/Content/bootstrap.min.css" rel="stylesheet" type="text/css" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet" />
+
+    <link rel="shortcut icon" type="image/x-icon" href="@Url.Content("~/Content/favicon/favicon.ico")" />
+    <link rel="icon" type="image/x-icon" href="@Url.Content("~/Content/favicon/favicon.ico")" />
+    <link rel="icon" type="image/png" sizes="96x96" href="@Url.Content("~/Content/favicon/favicon-96x96.png")" />
+    <link rel="apple-touch-icon" sizes="180x180" href="@Url.Content("~/Content/favicon/apple-touch-icon.png")" />
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: #f5f5f5;
+            overflow-x: hidden;
+        }
+
+        /* Header Styles */
+        .main-header {
+            background: linear-gradient(135deg, #001A35 0%, #001A35 100%);
+            height: 70px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            padding: 0 30px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 5px 10px;
+            transition: all 0.3s ease;
+            border-radius: 8px;
+        }
+
+            .menu-toggle:hover {
+                background: rgba(255, 255, 255, 0.1);
+                transform: scale(1.05);
+            }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+            .logo img {
+                height: 60px;
+                width: auto;
+                max-width: 100%;
+                object-fit: contain;
+            }
+
+        .system-title {
+            color: white;
+        }
+
+            .system-title h1 {
+                font-size: 20px;
+                font-weight: 700;
+                margin: 0;
+                letter-spacing: 0.5px;
+            }
+
+            .system-title p {
+                font-size: 12px;
+                margin: 0;
+                color: rgba(255, 255, 255, 0.75);
+                font-weight: 500;
+                letter-spacing: 0.3px;
+            }
+
+        .header-right {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .notification-icon {
+            position: relative;
+            color: white;
+            font-size: 22px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+            .notification-icon:hover {
+                color: #00d4ff;
+                background: rgba(0, 212, 255, 0.1);
+                transform: translateY(-2px);
+            }
+
+        .notification-badge {
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ff5252 100%);
+            color: white;
+            border-radius: 50%;
+            width: 22px;
+            height: 22px;
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            animation: badgePulse 2s ease-in-out infinite;
+            border: 2px solid #001A35;
+            box-shadow: 0 2px 8px rgba(255, 107, 107, 0.3);
+        }
+
+        @@keyframes badgePulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.15);
+            }
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: white;
+        }
+
+        .user-role-badge {
+            background: rgba(0, 212, 255, 0.15);
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-size: 12px;
+            color: #00d4ff;
+            font-weight: 600;
+            letter-spacing: 0.4px;
+            border: 1px solid rgba(0, 212, 255, 0.25);
+        }
+
+        .user-avatar {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.2) 0%, rgba(0, 150, 255, 0.1) 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #00d4ff;
+            font-weight: 700;
+            cursor: pointer;
+            border: 1.5px solid rgba(0, 212, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+
+            .user-avatar:hover {
+                background: linear-gradient(135deg, rgba(0, 212, 255, 0.3) 0%, rgba(0, 150, 255, 0.2) 100%);
+                border-color: rgba(0, 212, 255, 0.5);
+                box-shadow: 0 0 15px rgba(0, 212, 255, 0.2);
+            }
+
+        /* ======================================
+           ENHANCED SIDEBAR STYLES - FIXED LAYOUT
+        ====================================== */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 70px;
+            bottom: 0;
+            width: 260px;
+            background: linear-gradient(180deg, #001A35 0%, #000f22 100%);
+            padding: 20px 0;
+            overflow-y: auto;
+            overflow-x: hidden;
+            transition: transform 0.3s ease;
+            z-index: 999;
+            border-right: 1px solid rgba(0, 212, 255, 0.08);
+            display: flex;
+            flex-direction: column;
+        }
+
+            .sidebar::-webkit-scrollbar {
+                width: 6px;
+            }
+
+            .sidebar::-webkit-scrollbar-track {
+                background: transparent;
+            }
+
+            .sidebar::-webkit-scrollbar-thumb {
+                background: rgba(0, 212, 255, 0.2);
+                border-radius: 10px;
+            }
+
+                .sidebar::-webkit-scrollbar-thumb:hover {
+                    background: rgba(0, 212, 255, 0.4);
+                }
+
+        /* Sidebar Menu - Scrollable Area */
+        .sidebar-menu-wrapper {
+            flex: 1;
+            overflow-y: auto;
+            padding-bottom: 20px;
+        }
+
+            .sidebar-menu-wrapper::-webkit-scrollbar {
+                width: 6px;
+            }
+
+            .sidebar-menu-wrapper::-webkit-scrollbar-track {
+                background: transparent;
+            }
+
+            .sidebar-menu-wrapper::-webkit-scrollbar-thumb {
+                background: rgba(0, 212, 255, 0.2);
+                border-radius: 10px;
+            }
+
+                .sidebar-menu-wrapper::-webkit-scrollbar-thumb:hover {
+                    background: rgba(0, 212, 255, 0.4);
+                }
+
+        /* Sidebar Section Label */
+        .sidebar-section-label {
+            padding: 14px 25px 10px;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: rgba(0, 212, 255, 0.5);
+            margin-top: 8px;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+            .sidebar-menu li {
+                margin: 3px 8px;
+            }
+
+            .sidebar-menu a {
+                display: flex;
+                align-items: center;
+                gap: 14px;
+                padding: 12px 18px;
+                color: rgba(255, 255, 255, 0.65);
+                text-decoration: none;
+                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+                position: relative;
+                border-radius: 8px;
+                font-size: 14px;
+                font-weight: 500;
+                letter-spacing: 0.3px;
+            }
+
+                .sidebar-menu a:hover {
+                    background: rgba(0, 212, 255, 0.1);
+                    color: #ffffff;
+                    transform: translateX(6px);
+                    padding-left: 24px;
+                }
+
+                .sidebar-menu a.active {
+                    background: linear-gradient(135deg, rgba(0, 212, 255, 0.18) 0%, rgba(0, 150, 255, 0.12) 100%);
+                    color: #00d4ff;
+                    box-shadow: 0 0 20px rgba(0, 212, 255, 0.1), inset 0 1px 0 rgba(0, 212, 255, 0.2);
+                    font-weight: 600;
+                }
+
+                    .sidebar-menu a.active::before {
+                        content: '';
+                        position: absolute;
+                        left: 0;
+                        top: 50%;
+                        transform: translateY(-50%);
+                        width: 3px;
+                        height: 70%;
+                        background: linear-gradient(180deg, #00d4ff 0%, rgba(0, 212, 255, 0.6) 100%);
+                        border-radius: 0 3px 3px 0;
+                        box-shadow: 0 0 10px rgba(0, 212, 255, 0.6);
+                    }
+
+                .sidebar-menu a .menu-icon-wrapper {
+                    width: 36px;
+                    height: 36px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    border-radius: 6px;
+                    background: rgba(255, 255, 255, 0.05);
+                    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+                    flex-shrink: 0;
+                }
+
+                .sidebar-menu a:hover .menu-icon-wrapper {
+                    background: rgba(0, 212, 255, 0.15);
+                    transform: scale(1.08);
+                }
+
+                .sidebar-menu a.active .menu-icon-wrapper {
+                    background: rgba(0, 212, 255, 0.2);
+                    box-shadow: 0 0 12px rgba(0, 212, 255, 0.15);
+                    transform: scale(1.1);
+                }
+
+                .sidebar-menu a .menu-icon-wrapper i {
+                    font-size: 17px;
+                    transition: all 0.3s ease;
+                }
+
+        /* Sidebar Divider */
+        .sidebar-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(0, 212, 255, 0.12), transparent);
+            margin: 14px 20px;
+        }
+
+        /* Sidebar Footer - Fixed at Bottom */
+        .sidebar-footer {
+            padding: 15px 15px;
+            border-top: 1px solid rgba(0, 212, 255, 0.08);
+            background: rgba(0, 0, 0, 0.1);
+            flex-shrink: 0;
+        }
+
+        .developer-credit {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.35);
+            font-size: 11px;
+            padding: 10px;
+            letter-spacing: 0.2px;
+            margin-bottom: 10px;
+        }
+
+            .developer-credit a {
+                color: rgba(0, 212, 255, 0.65);
+                text-decoration: none;
+                transition: all 0.3s ease;
+                font-weight: 600;
+            }
+
+                .developer-credit a:hover {
+                    color: #00d4ff;
+                    text-shadow: 0 0 8px rgba(0, 212, 255, 0.3);
+                }
+
+        /* Logout Button */
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1.5px solid rgba(255, 255, 255, 0.12);
+            color: rgba(255, 255, 255, 0.85);
+            padding: 12px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            letter-spacing: 0.3px;
+            width: 100%;
+        }
+
+            .logout-btn:hover {
+                background: rgba(255, 107, 107, 0.12);
+                border-color: rgba(255, 107, 107, 0.4);
+                color: #ff8b8b;
+                transform: translateY(-2px);
+                box-shadow: 0 4px 16px rgba(255, 107, 107, 0.15);
+            }
+
+            .logout-btn i {
+                font-size: 17px;
+            }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 260px;
+            margin-top: 70px;
+            padding: 30px;
+            min-height: calc(100vh - 70px);
+            transition: margin-left 0.3s ease;
+        }
+
+        /* Footer */
+        .main-footer {
+            background: white;
+            padding: 20px 30px;
+            text-align: center;
+            color: #666;
+            font-size: 13px;
+            border-top: 1px solid #e0e0e0;
+            margin-left: 260px;
+            transition: margin-left 0.3s ease;
+        }
+
+        /* Mobile Responsive */
+        @@media (max-width: 768px) {
+            .menu-toggle {
+                display: block;
+            }
+
+            .main-header {
+                padding: 0 15px;
+            }
+
+            .logo img {
+                height: 35px;
+            }
+
+            .system-title h1 {
+                font-size: 14px;
+            }
+
+            .system-title p {
+                font-size: 11px;
+            }
+
+            .header-left {
+                gap: 10px;
+            }
+
+            .header-right {
+                gap: 15px;
+            }
+
+            .sidebar {
+                transform: translateX(-100%);
+                width: 260px;
+            }
+
+                .sidebar.active {
+                    transform: translateX(0);
+                }
+
+            .main-content,
+            .main-footer {
+                margin-left: 0;
+            }
+
+            .main-content {
+                padding: 20px 15px;
+            }
+
+            .user-role-badge {
+                padding: 4px 10px;
+                font-size: 10px;
+            }
+
+            .user-avatar {
+                width: 36px;
+                height: 36px;
+                font-size: 14px;
+            }
+
+            .notification-icon {
+                font-size: 20px;
+                width: 36px;
+                height: 36px;
+            }
+
+            .notification-badge {
+                width: 18px;
+                height: 18px;
+                font-size: 9px;
+                top: -4px;
+                right: -4px;
+            }
+        }
+
+        @@media (max-width: 480px) {
+            .logo img {
+                height: 30px;
+            }
+
+            .system-title h1 {
+                font-size: 13px;
+            }
+
+            .header-left {
+                gap: 8px;
+            }
+
+            .header-right {
+                gap: 12px;
+            }
+
+            .user-role-badge {
+                font-size: 10px;
+                padding: 3px 8px;
+            }
+
+            .user-avatar {
+                width: 32px;
+                height: 32px;
+                font-size: 12px;
+            }
+        }
+
+        /* Overlay for mobile menu */
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            top: 70px;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 998;
+            backdrop-filter: blur(2px);
+        }
+
+            .sidebar-overlay.active {
+                display: block;
+            }
+
+        /* Loading Spinner */
+        .loading-spinner {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 9999;
+        }
+
+        .spinner {
+            border: 4px solid rgba(0, 212, 255, 0.2);
+            border-top: 4px solid #00d4ff;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+        }
+
+        @@keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Logout Dialog Overlay */
+        .logout-dialog-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 26, 53, 0.88);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease;
+            backdrop-filter: blur(3px);
+        }
+
+        .logout-dialog {
+            background: white;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 400px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 26, 53, 0.5);
+            animation: slideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid rgba(0, 212, 255, 0.1);
+        }
+
+        .dialog-header {
+            background: linear-gradient(135deg, #001A35 0%, #002347 100%);
+            color: white;
+            padding: 24px 28px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+            .dialog-header i {
+                font-size: 26px;
+                color: #00d4ff;
+            }
+
+            .dialog-header h3 {
+                margin: 0;
+                font-size: 18px;
+                font-weight: 700;
+                letter-spacing: 0.3px;
+            }
+
+        .dialog-body {
+            padding: 28px;
+            color: #333;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+            .dialog-body p {
+                margin: 0;
+                font-size: 15px;
+                line-height: 1.6;
+                color: #555;
+                letter-spacing: 0.2px;
+            }
+
+        .dialog-footer {
+            padding: 20px 28px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        .btn-cancel {
+            background: #f8f9fa;
+            color: #001A35;
+            border: 1.5px solid #dee2e6;
+            padding: 11px 26px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            min-width: 100px;
+            letter-spacing: 0.3px;
+        }
+
+            .btn-cancel:hover {
+                background: #e9ecef;
+                border-color: #b0bcc4;
+                transform: translateY(-1px);
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            }
+
+        .btn-logout {
+            background: linear-gradient(135deg, #001A35 0%, #002347 100%);
+            color: white;
+            border: 1.5px solid #001A35;
+            padding: 11px 26px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            min-width: 100px;
+            letter-spacing: 0.3px;
+        }
+
+            .btn-logout:hover {
+                background: linear-gradient(135deg, #000d1c 0%, #001A35 100%);
+                transform: translateY(-1px);
+                box-shadow: 0 6px 20px rgba(0, 26, 53, 0.35);
+                border-color: rgba(0, 212, 255, 0.3);
+            }
+
+        @@keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @@keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @@media (max-width: 768px) {
+            .logout-dialog {
+                width: 95%;
+                margin: 15px;
+            }
+
+            .dialog-header {
+                padding: 20px 24px;
+                font-size: 16px;
+            }
+
+                .dialog-header h3 {
+                    font-size: 16px;
+                }
+
+            .dialog-body {
+                padding: 20px 24px;
+            }
+
+            .dialog-footer {
+                padding: 16px 24px;
+            }
+
+            .btn-cancel, .btn-logout {
+                padding: 10px 20px;
+                min-width: 90px;
+            }
+        }
+
+        @@media (max-width: 480px) {
+            .dialog-footer {
+                flex-direction: column;
+            }
+
+            .btn-cancel, .btn-logout {
+                width: 100%;
+            }
+        }
+
+        .editor-tag {
+            font-size: 8px;
+            font-weight: 700;
+            color: #00d4ff;
+            background: rgba(0, 212, 255, 0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            vertical-align: super;
+            margin-left: 4px;
+            white-space: nowrap;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Spinner -->
+    <div class="loading-spinner" id="loadingSpinner">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="main-header">
+        <div class="header-left">
+            <button class="menu-toggle" id="menuToggle" title="Toggle Menu">
+                <i class="fas fa-stream"></i>
+            </button>
+            <div class="logo-container">
+                <div class="logo">
+                    <img src="~/Content/Images/ijk-logo.png" alt="IJK Logo" />
+                </div>
+                <div class="system-title">
+                    <h1>IJK Coaching System</h1>
+                    <p>@(Session["UserRole"] ?? "User")</p>
+                </div>
+            </div>
+        </div>
+        <div class="header-right">
+            @if (Session["UserRole"] != null && Session["UserRole"].ToString() == "Admin")
+            {
+            <a href="@Url.Action("MakeAnnouncement", "Admin")" class="notification-icon" title="Notifications">
+                <i class="fas fa-bell"></i>
+                <span class="notification-badge" style="width:13px; height:13px; min-width:10px; font-size:0; padding:0; top:-2px; right:-2px;"></span>
+            </a>
+            }
+            else if (Session["UserRole"] != null && Session["UserRole"].ToString() == "Checker")
+            {
+            <a href="@Url.Action("Notifications", "Checker")" class="notification-icon" title="Notifications">
+                <i class="fas fa-bell"></i>
+                <span class="notification-badge" style="width:13px; height:13px; min-width:10px; font-size:0; padding:0; top:-2px; right:-2px;"></span>
+            </a>
+            }
+            else
+            {
+                <div class="notification-icon" title="Notifications">
+                    <i class="fas fa-bell"></i>
+                </div>
+            }
+            <div class="user-info">
+                <span class="user-role-badge">@(Session["Username"] ?? "User")</span>
+                @if (Session["UserRole"] != null && Session["UserRole"].ToString() == "Admin")
+                {
+                    <a href="@Url.Action("Admin", "Admin")" class="user-avatar" title="Admin Profile">
+                        <i class="fas fa-user"></i>
+                    </a>
+                }
+                else if (Session["UserRole"] != null && Session["UserRole"].ToString() == "Checker")
+                {
+                    <a href="@Url.Action("Profile", "Checker")" class="user-avatar" title="Checker Profile">
+                        <i class="fas fa-user"></i>
+                    </a>
+                }
+                else
+                {
+                    <div class="user-avatar" title="User Profile">
+                        <i class="fas fa-user"></i>
+                    </div>
+                }
+            </div>
+        </div>
+    </header>
+
+    <!-- Sidebar Overlay for Mobile -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <!-- Scrollable Menu Section -->
+        <div class="sidebar-menu-wrapper">
+            <ul class="sidebar-menu" id="sidebarMenu">
+                @if (Session["UserRole"] != null && Session["UserRole"].ToString() == "Admin")
+                {
+                    <div class="sidebar-section-label">Main</div>
+                    <li>
+                        <a href="@Url.Action("Admin", "Admin")" class="menu-link">
+                            <span class="menu-icon-wrapper"><i class="fas fa-user-tie"></i></span>
+                            <span>Profile</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="@Url.Action("ManageCheckers", "Admin")" class="menu-link">
+                            <span class="menu-icon-wrapper"><i class="fas fa-users"></i></span>
+                            <span>Manage Checkers</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="@Url.Action("PendingRequests", "Admin")" class="menu-link">
+                            <span class="menu-icon-wrapper"><i class="fas fa-hourglass-end"></i></span>
+                            <span>Pending Requests</span>
+                        </a>
+                    </li>
+                    <div class="sidebar-divider"></div>
+                    <div class="sidebar-section-label">Communication</div>
+                    <li>
+                        <a href="@Url.Action("MakeAnnouncement", "Admin")" class="menu-link">
+                            <span class="menu-icon-wrapper"><i class="fas fa-bullhorn"></i></span>
+                            <span>Make Announcement</span>
+                        </a>
+                    </li>
+                    <div class="sidebar-divider"></div>
+                    <div class="sidebar-section-label">Content</div>
+                    <li>
+                        <a href="@Url.Action("AddSets", "Admin")" class="menu-link">
+                            <span class="menu-icon-wrapper"><i class="fas fa-layer-group"></i></span>
+                            <span>Add Sets</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="@Url.Action("AssignSet", "Admin")" class="menu-link">
+                            <span class="menu-icon-wrapper"><i class="fas fa-share"></i></span>
+                            <span>Assign Set</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="@Url.Action("SetHistory", "Admin")" class="menu-link">
+                            <span class="menu-icon-wrapper"><i class="fas fa-history"></i></span>
+                            <span>Set History</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="@Url.Action("AddNotes", "Admin")" class="menu-link">
+                            <span class="menu-icon-wrapper"><i class="fas fa-sticky-note"></i></span>
+                            <span>Add Notes</span>
+                        </a>
+                    </li>
+                    <div class="sidebar-divider"></div>
+                    <div class="sidebar-section-label">About</div>
+                    <li>
+                        <a href="@Url.Action("AboutDeveloper", "Admin")" class="menu-link">
+                            <span class="menu-icon-wrapper"><i class="fas fa-code"></i></span>
+                            <span>About Developer</span>
+                        </a>
+                    </li>
+                }
+                else if (Session["UserRole"] != null && Session["UserRole"].ToString() == "Checker")
+                {
+                    <div class="sidebar-section-label">Main</div>
+                    <li>
+                        <a href="@Url.Action("Profile", "Checker")" class="menu-link">
+                            <span class="menu-icon-wrapper"><i class="fas fa-user-circle"></i></span>
+                            <span>Checker Profile</span>
+                        </a>
+                    </li>
+                    <div class="sidebar-divider"></div>
+                    <div class="sidebar-section-label">Sets Management</div>
+                    <li>
+                        <a href="@Url.Action("SeeCurrentSets", "Checker")" class="menu-link">
+                            <span class="menu-icon-wrapper"><i class="fas fa-tasks"></i></span>
+                            <span>See Current Sets</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="@Url.Action("AssignSet", "Checker")" class="menu-link">
+                            <span class="menu-icon-wrapper"><i class="fas fa-share"></i></span>
+                            <span>Assign Set <sub class="editor-tag">Editor</sub></span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="@Url.Action("AddSets", "Checker")" class="menu-link">
+                            <span class="menu-icon-wrapper"><i class="fas fa-plus-circle"></i></span>
+                            <span>Add Sets <sub class="editor-tag">Editor</sub></span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="@Url.Action("SetHistory", "Checker")" class="menu-link">
+                            <span class="menu-icon-wrapper"><i class="fas fa-history"></i></span>
+                            <span>Set History <sub class="editor-tag">Editor</sub></span>
+                        </a>
+                    </li>
+                    <div class="sidebar-divider"></div>
+                    <div class="sidebar-section-label">Updates</div>
+                    <li>
+                        <a href="@Url.Action("Notifications", "Checker")" class="menu-link">
+                            <span class="menu-icon-wrapper"><i class="fas fa-bell"></i></span>
+                            <span>Notifications</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="@Url.Action("Notes", "Checker")" class="menu-link">
+                            <span class="menu-icon-wrapper"><i class="fas fa-book"></i></span>
+                            <span>Notes</span>
+                        </a>
+                    </li>
+                    <div class="sidebar-divider"></div>
+                    <div class="sidebar-section-label">About</div>
+                    <li>
+                        <a href="@Url.Action("AboutDeveloper", "Checker")" class="menu-link">
+                            <span class="menu-icon-wrapper"><i class="fas fa-code"></i></span>
+                            <span>About Developer</span>
+                        </a>
+                    </li>
+                }
+            </ul>
+        </div>
+
+        <!-- Fixed Footer Section -->
+        <div class="sidebar-footer">
+            <div class="developer-credit">
+                Developer: <a href="#">Huzaifa Farooqui</a>
+            </div>
+            <button class="logout-btn" onclick="logout()" title="Logout">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+        </div>
+    </aside>
+
+    <div id="logoutDialog" class="logout-dialog-overlay">
+        <div class="logout-dialog">
+            <div class="dialog-header">
+                <i class="fas fa-sign-out-alt"></i>
+                <h3>Confirm Logout</h3>
+            </div>
+            <div class="dialog-body">
+                <p>Are you sure you want to logout from IJK Coaching System?</p>
+            </div>
+            <div class="dialog-footer">
+                <button class="btn-cancel" onclick="hideLogoutDialog()">Cancel</button>
+                <button class="btn-logout" onclick="performLogout()">Yes, Logout</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="main-content" id="mainContent">
+        @RenderBody()
+    </main>
+
+    <!-- Footer -->
+    <footer class="main-footer">
+        <p>&copy; @DateTime.Now.Year IJK Coaching System. All rights reserved. | Developer: Huzaifa Farooqui</p>
+    </footer>
+
+    <!-- SCRIPTS -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@3.4.1/dist/js/bootstrap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/jquery.validate.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/3.2.12/jquery.validate.unobtrusive.min.js"></script>
+
+    <script>
+        $(document).ready(function() {
+            // Mobile menu toggle
+            $('#menuToggle').click(function() {
+                $('#sidebar').toggleClass('active');
+                $('#sidebarOverlay').toggleClass('active');
+            });
+
+            // Close sidebar when clicking overlay
+            $('#sidebarOverlay').click(function() {
+                $('#sidebar').removeClass('active');
+                $('#sidebarOverlay').removeClass('active');
+            });
+
+            // Set active menu item based on current URL
+            setActiveMenuItem();
+
+            // Normal navigation
+            $('.menu-link').click(function(e) {
+                $('#sidebar').removeClass('active');
+                $('#sidebarOverlay').removeClass('active');
+                $('#loadingSpinner').show();
+            });
+        });
+
+        function setActiveMenuItem() {
+            var currentPath = window.location.pathname.toLowerCase();
+
+            $('.menu-link').removeClass('active');
+
+            $('.menu-link').each(function() {
+                var linkPath = $(this).attr('href');
+                if (linkPath) {
+                    var normalizedLinkPath = linkPath.toLowerCase();
+
+                    if (currentPath === normalizedLinkPath ||
+                        (currentPath.indexOf(normalizedLinkPath) === 0 && currentPath.length > normalizedLinkPath.length)) {
+                        $(this).addClass('active');
+                    }
+                }
+            });
+        }
+
+        function logout() {
+            document.getElementById('logoutDialog').style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function hideLogoutDialog() {
+            document.getElementById('logoutDialog').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        function performLogout() {
+            window.location.href = '@Url.Action("Logout", "Login")';
+        }
+
+        document.getElementById('logoutDialog').addEventListener('click', function(e) {
+            if (e.target === this) {
+                hideLogoutDialog();
+            }
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && document.getElementById('logoutDialog').style.display === 'flex') {
+                hideLogoutDialog();
+            }
+        });
+    </script>
+</body>
+</html>
